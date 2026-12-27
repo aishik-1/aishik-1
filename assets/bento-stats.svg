@@ -1,0 +1,30 @@
+<svg width="410" height="210" viewBox="0 0 410 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .heading { font: 600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f1f5f9; }
+      .sub { font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #64748b; }
+      .label { font: 600 10px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94a3b8; letter-spacing: 0.6px; }
+      .val { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f8fafc; }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="408" height="208" rx="18" fill="#0d1117" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="22" y="34" class="heading">⚡ GitHub Metrics</text>
+  <text x="388" y="34" text-anchor="end" class="sub">LIVE VIA NODE.JS</text>
+  
+  <rect x="20" y="56" width="183" height="60" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+  <circle cx="38" cy="78" r="4" fill="#38bdf8"/>
+  <text x="50" y="82" class="label">PUBLIC REPOS</text>
+  <text x="38" y="105" class="val">14</text>
+  <rect x="215" y="56" width="183" height="60" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+  <circle cx="233" cy="78" r="4" fill="#facc15"/>
+  <text x="245" y="82" class="label">TOTAL STARS</text>
+  <text x="233" y="105" class="val">0</text>
+  <rect x="20" y="128" width="183" height="60" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+  <circle cx="38" cy="150" r="4" fill="#c084fc"/>
+  <text x="50" y="154" class="label">FOLLOWERS</text>
+  <text x="38" y="177" class="val">0</text>
+  <rect x="215" y="128" width="183" height="60" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+  <circle cx="233" cy="150" r="4" fill="#34d399"/>
+  <text x="245" y="154" class="label">TOTAL FORKS</text>
+  <text x="233" y="177" class="val">6</text>
+</svg>
