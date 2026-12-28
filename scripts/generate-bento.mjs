@@ -49,29 +49,35 @@ function escapeXml(str = "") {
     .replace(/'/g, "&apos;");
 }
 
+function normalizeDisplay(str = "") {
+  return String(str).normalize("NFKD").replace(/\s+/g, " ").trim();
+}
+
 function buildHeroSvg(user, avatarDataUri) {
-  const name = escapeXml(user.name || user.login);
+  const name = escapeXml(normalizeDisplay(user.name || user.login));
   const login = escapeXml(user.login);
-  const location = escapeXml((user.location || "India · IST").toUpperCase());
-  const bio = escapeXml(
-    (user.bio || "Building atmospheric 3D web experiences, AI companions & full-stack tools.").slice(0, 86)
+  const location = escapeXml(normalizeDisplay(user.location || "India · IST").toUpperCase());
+  const rawBio = normalizeDisplay(
+    (user.bio || "Building atmospheric 3D web experiences, AI companions & full-stack tools.").replace(/\r?\n+/g, "  ·  ")
   );
+  const bioLine1 = escapeXml(rawBio.slice(0, 68));
+  const bioLine2 = escapeXml(rawBio.length > 68 ? rawBio.slice(68, 134) : "");
 
   const avatarImage = avatarDataUri
-    ? `<image href="${avatarDataUri}" x="42" y="72" width="136" height="136" clip-path="url(#pfpClip)" preserveAspectRatio="xMidYMid slice"/>`
+    ? `<image href="${avatarDataUri}" xlink:href="${avatarDataUri}" x="42" y="72" width="136" height="136" clip-path="url(#pfpClip)" preserveAspectRatio="xMidYMid slice"/>`
     : `<rect x="42" y="72" width="136" height="136" rx="22" fill="#111827"/>`;
 
   // Subtle animated audio/telemetry equalizer bars
   let bars = "";
   const barHeights = [8, 16, 11, 20, 14, 9, 18, 12];
   barHeights.forEach((h, i) => {
-    const x = 676 + i * 9;
-    const y = 198 - h;
+    const x = 740 + i * 9;
+    const y = 212 - h;
     const color = i < 4 ? "#ff5a1f" : "#3b82f6";
     bars += `<rect class="eq" x="${x}" y="${y}" width="4" height="${h}" rx="2" fill="${color}" style="animation-delay:${(i * 0.14).toFixed(2)}s"/>`;
   });
 
-  return `<svg width="840" height="260" viewBox="0 0 840 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+  return `<svg width="840" height="260" viewBox="0 0 840 260" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="840" y2="260" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#05060a"/>
@@ -98,7 +104,7 @@ function buildHeroSvg(user, avatarDataUri) {
       .top { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #9ca3af; letter-spacing: 1.4px; }
       .name { font: 700 36px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f8fafc; letter-spacing: -0.8px; }
       .handle { font: 500 13.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #93c5fd; }
-      .bio { font: 400 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #cbd5e1; }
+      .bio { font: 400 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #cbd5e1; }
       .pill { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #e2e8f0; }
       @keyframes aura { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
       @keyframes eqPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.95; } }
@@ -119,12 +125,13 @@ function buildHeroSvg(user, avatarDataUri) {
   <rect x="39" y="69" width="142" height="142" rx="24" stroke="url(#prismBorder)" stroke-width="2" fill="none"/>
   ${avatarImage}
 
-  <text x="212" y="108" class="name">${name}</text>
-  <text x="212" y="134" class="handle">@${login}  ·  JavaScript  ·  TypeScript  ·  Three.js  ·  AI</text>
-  <text x="212" y="166" class="bio">${bio}</text>
+  <text x="212" y="102" class="name">${name}</text>
+  <text x="212" y="128" class="handle">@${login}  ·  JavaScript  ·  TypeScript  ·  Three.js  ·  AI</text>
+  <text x="212" y="156" class="bio">${bioLine1}</text>
+  ${bioLine2 ? `<text x="212" y="176" class="bio">${bioLine2}</text>` : ""}
 
-  <rect x="212" y="192" width="160" height="3" rx="1.5" fill="url(#prismBorder)"/>
-  <text x="386" y="197" class="pill" fill="#9ca3af">THREE.JS 3D EXPERIENCE  ↗</text>
+  <rect x="212" y="204" width="160" height="3" rx="1.5" fill="url(#prismBorder)"/>
+  <text x="386" y="209" class="pill" fill="#9ca3af">THREE.JS 3D EXPERIENCE  ↗</text>
   ${bars}
 </svg>`;
 }
