@@ -303,38 +303,33 @@ function buildAboutSvg(reposByName) {
 </svg>`;
 }
 
-function renderTechIcon(id, x, y, color) {
-  switch (id) {
-    case "js":
-      return `<rect x="${x}" y="${y}" width="18" height="18" rx="4" fill="#f7df1e"/><text x="${x + 9}" y="${y + 13}" text-anchor="middle" class="ico-txt" fill="#090d16">JS</text>`;
-    case "ts":
-      return `<rect x="${x}" y="${y}" width="18" height="18" rx="4" fill="#3178c6"/><text x="${x + 9}" y="${y + 13}" text-anchor="middle" class="ico-txt" fill="#ffffff">TS</text>`;
-    case "py":
-      return `<rect x="${x}" y="${y}" width="18" height="18" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/><circle cx="${x + 7}" cy="${y + 7}" r="3" fill="#38bdf8"/><circle cx="${x + 11}" cy="${y + 11}" r="3" fill="#facc15"/>`;
-    case "html":
-      return `<rect x="${x}" y="${y}" width="18" height="18" rx="4" fill="#1e293b" stroke="#e34c26" stroke-width="1"/><text x="${x + 9}" y="${y + 12.5}" text-anchor="middle" class="ico-txt" fill="#fb923c">&lt;/&gt;</text>`;
-    case "three":
-      return `<polygon points="${x + 9},${y + 2} ${x + 16},${y + 15} ${x + 2},${y + 15}" fill="none" stroke="#ffffff" stroke-width="1.3"/><polygon points="${x + 9},${y + 6} ${x + 13},${y + 13} ${x + 5},${y + 13}" fill="none" stroke="${color}" stroke-width="1"/>`;
-    case "webgl":
-      return `<polygon points="${x + 9},${y + 1.5} ${x + 16},${y + 5.5} ${x + 16},${y + 12.5} ${x + 9},${y + 16.5} ${x + 2},${y + 12.5} ${x + 2},${y + 5.5}" fill="none" stroke="${color}" stroke-width="1.3"/><circle cx="${x + 9}" cy="${y + 9}" r="2.5" fill="#ff5a1f"/>`;
-    case "node":
-      return `<polygon points="${x + 9},${y + 1.5} ${x + 16},${y + 5.5} ${x + 16},${y + 12.5} ${x + 9},${y + 16.5} ${x + 2},${y + 12.5} ${x + 2},${y + 5.5}" fill="#22c55e" fill-opacity="0.2" stroke="#22c55e" stroke-width="1.2"/><text x="${x + 9}" y="${y + 12}" text-anchor="middle" class="ico-txt" fill="#4ade80">N</text>`;
-    case "react":
-      return `<ellipse cx="${x + 9}" cy="${y + 9}" rx="7.5" ry="3" transform="rotate(30 ${x + 9} ${y + 9})" fill="none" stroke="#38bdf8" stroke-width="1"/><ellipse cx="${x + 9}" cy="${y + 9}" rx="7.5" ry="3" transform="rotate(-30 ${x + 9} ${y + 9})" fill="none" stroke="#38bdf8" stroke-width="1"/><circle cx="${x + 9}" cy="${y + 9}" r="2" fill="#38bdf8"/>`;
-    case "ai":
-      return `<path d="M${x + 9} ${y + 2} L${x + 11} ${y + 7} L${x + 16} ${y + 9} L${x + 11} ${y + 11} L${x + 9} ${y + 16} L${x + 7} ${y + 11} L${x + 2} ${y + 9} L${x + 7} ${y + 7} Z" fill="#a855f7"/>`;
-    case "api":
-      return `<rect x="${x}" y="${y}" width="18" height="18" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/><text x="${x + 9}" y="${y + 12.5}" text-anchor="middle" class="ico-txt" fill="#38bdf8">{}</text>`;
-    case "git":
-      return `<circle cx="${x + 5}" cy="${y + 5}" r="2" fill="#ff5a1f"/><circle cx="${x + 5}" cy="${y + 13}" r="2" fill="#ff5a1f"/><circle cx="${x + 13}" cy="${y + 9}" r="2" fill="#38bdf8"/><path d="M${x + 5} ${y + 7} V${y + 11} M${x + 7} ${y + 6} L${x + 11} ${y + 8}" stroke="#cbd5e1" stroke-width="1.2"/>`;
-    case "actions":
-      return `<circle cx="${x + 9}" cy="${y + 9}" r="7" fill="none" stroke="#3b82f6" stroke-width="1.3"/><polygon points="${x + 7.5},${y + 5.5} ${x + 13},${y + 9} ${x + 7.5},${y + 12.5}" fill="#3b82f6"/>`;
-    default:
-      return `<circle cx="${x + 9}" cy="${y + 9}" r="4" fill="${color}"/>`;
+const STACK_ICONS = {
+  js: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg",
+  ts: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg",
+  py: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
+  html: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg",
+  three: "https://cdn.simpleicons.org/threedotjs/ffffff",
+  webgl: "https://cdn.simpleicons.org/webgl/ffffff",
+  node: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg",
+  react: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg",
+  ai: "https://cdn.simpleicons.org/googlegemini/8E75B2",
+  api: "https://cdn.simpleicons.org/postman/FF6C37",
+  git: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg",
+  actions: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/githubactions/githubactions-original.svg",
+};
+
+async function fetchSvgDataUri(url) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return "";
+    const buf = Buffer.from(await res.arrayBuffer());
+    return `data:image/svg+xml;base64,${buf.toString("base64")}`;
+  } catch {
+    return "";
   }
 }
 
-function buildStackSvg() {
+function buildStackSvg(iconMap) {
   const categories = [
     {
       label: "Languages",
@@ -374,9 +369,13 @@ function buildStackSvg() {
       const cards = cat.items
         .map((item, cIdx) => {
           const x = 148 + cIdx * 168;
+          const dataUri = iconMap.get(item.icon);
+          const iconEl = dataUri
+            ? `<image href="${dataUri}" x="${x + 10}" y="${y + 9}" width="18" height="18"/>`
+            : `<circle cx="${x + 18}" cy="${y + 18}" r="4" fill="${cat.color}"/>`;
           return `
   <rect x="${x}" y="${y}" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  ${renderTechIcon(item.icon, x + 10, y + 9, cat.color)}
+  ${iconEl}
   <text x="${x + 36}" y="${y + 22}" class="item">${escapeXml(item.name)}</text>`;
         })
         .join("");
@@ -448,7 +447,13 @@ async function main() {
     ghFetch(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=updated`),
   ]);
 
-  const avatarDataUri = await fetchAvatarDataUri(user.avatar_url);
+  const [avatarDataUri, iconEntries] = await Promise.all([
+    fetchAvatarDataUri(user.avatar_url),
+    Promise.all(
+      Object.entries(STACK_ICONS).map(async ([k, url]) => [k, await fetchSvgDataUri(url)])
+    ),
+  ]);
+  const iconMap = new Map(iconEntries);
   const reposByName = new Map(repos.map((r) => [r.name.toLowerCase(), r]));
 
   await fs.mkdir(OUT_DIR, { recursive: true });
@@ -456,7 +461,7 @@ async function main() {
     fs.writeFile(path.join(OUT_DIR, "bento-hero.svg"), buildHeroSvg(user, avatarDataUri)),
     fs.writeFile(path.join(OUT_DIR, "bento-scenery.svg"), buildScenerySvg()),
     fs.writeFile(path.join(OUT_DIR, "bento-about.svg"), buildAboutSvg(reposByName)),
-    fs.writeFile(path.join(OUT_DIR, "bento-stack.svg"), buildStackSvg()),
+    fs.writeFile(path.join(OUT_DIR, "bento-stack.svg"), buildStackSvg(iconMap)),
   ]);
 
   console.log(`Generated 4 XML-safe PFP-matched SVGs in ${OUT_DIR}`);
