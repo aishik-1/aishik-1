@@ -1,60 +1,86 @@
-<svg width="840" height="230" viewBox="0 0 840 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="840" height="314" viewBox="0 0 840 314" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <style>
       .sec { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f8fafc; }
       .sec-dim { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #6b7280; }
       .cat { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
       .item { font: 500 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #e2e8f0; }
+      .ico-txt { font: 800 8.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .wf-lbl { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #9ca3af; letter-spacing: 0.8px; }
+      .wf-title { font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .wf-sub { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #cbd5e1; }
+      @keyframes dashFlow { to { stroke-dashoffset: -10; } }
+      .flow-line { animation: dashFlow 1.2s linear infinite; }
     </style>
   </defs>
 
-  <rect x="1" y="1" width="838" height="228" rx="18" fill="#05060a" stroke="#1f2937" stroke-width="1.2"/>
+  <rect x="1" y="1" width="838" height="312" rx="18" fill="#05060a" stroke="#1f2937" stroke-width="1.2"/>
   <circle cx="28" cy="26" r="4" fill="#3b82f6"/>
-  <text x="40" y="30" class="sec">stack <tspan class="sec-dim">— ls ~/stack</tspan></text>
+  <text x="40" y="30" class="sec">stack <tspan class="sec-dim">— icons &amp; build workflow</tspan></text>
   <text x="816" y="30" text-anchor="end" class="sec-dim">02</text>
   <line x1="24" y1="44" x2="816" y2="44" stroke="#1f2937" stroke-width="1"/>
 
   
-  <text x="24" y="92" class="cat" fill="#ff5a1f">Languages</text>
+  <text x="24" y="88" class="cat" fill="#ff5a1f">Languages</text>
   
-  <rect x="148" y="70" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="164" cy="88" r="3.5" fill="#ff5a1f"/>
-  <text x="176" y="92" class="item">JavaScript</text>
-  <rect x="316" y="70" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="332" cy="88" r="3.5" fill="#ff5a1f"/>
-  <text x="344" y="92" class="item">TypeScript</text>
-  <rect x="484" y="70" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="500" cy="88" r="3.5" fill="#ff5a1f"/>
-  <text x="512" y="92" class="item">Python</text>
-  <rect x="652" y="70" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="668" cy="88" r="3.5" fill="#ff5a1f"/>
-  <text x="680" y="92" class="item">HTML / CSS</text>
-  <text x="24" y="142" class="cat" fill="#3b82f6">3D &amp; Web</text>
+  <rect x="148" y="66" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <rect x="158" y="75" width="18" height="18" rx="4" fill="#f7df1e"/><text x="167" y="88" text-anchor="middle" class="ico-txt" fill="#090d16">JS</text>
+  <text x="184" y="88" class="item">JavaScript</text>
+  <rect x="316" y="66" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <rect x="326" y="75" width="18" height="18" rx="4" fill="#3178c6"/><text x="335" y="88" text-anchor="middle" class="ico-txt" fill="#ffffff">TS</text>
+  <text x="352" y="88" class="item">TypeScript</text>
+  <rect x="484" y="66" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <rect x="494" y="75" width="18" height="18" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/><circle cx="501" cy="82" r="3" fill="#38bdf8"/><circle cx="505" cy="86" r="3" fill="#facc15"/>
+  <text x="520" y="88" class="item">Python</text>
+  <rect x="652" y="66" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <rect x="662" y="75" width="18" height="18" rx="4" fill="#1e293b" stroke="#e34c26" stroke-width="1"/><text x="671" y="87.5" text-anchor="middle" class="ico-txt" fill="#fb923c">&lt;/&gt;</text>
+  <text x="688" y="88" class="item">HTML / CSS</text>
+  <text x="24" y="136" class="cat" fill="#3b82f6">3D &amp; Web</text>
   
-  <rect x="148" y="120" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="164" cy="138" r="3.5" fill="#3b82f6"/>
-  <text x="176" y="142" class="item">Three.js</text>
-  <rect x="316" y="120" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="332" cy="138" r="3.5" fill="#3b82f6"/>
-  <text x="344" y="142" class="item">WebGL</text>
-  <rect x="484" y="120" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="500" cy="138" r="3.5" fill="#3b82f6"/>
-  <text x="512" y="142" class="item">Node.js</text>
-  <rect x="652" y="120" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="668" cy="138" r="3.5" fill="#3b82f6"/>
-  <text x="680" y="142" class="item">React / Next.js</text>
-  <text x="24" y="192" class="cat" fill="#38bdf8">AI &amp; Tools</text>
+  <rect x="148" y="114" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <polygon points="167,125 174,138 160,138" fill="none" stroke="#ffffff" stroke-width="1.3"/><polygon points="167,129 171,136 163,136" fill="none" stroke="#3b82f6" stroke-width="1"/>
+  <text x="184" y="136" class="item">Three.js</text>
+  <rect x="316" y="114" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <polygon points="335,124.5 342,128.5 342,135.5 335,139.5 328,135.5 328,128.5" fill="none" stroke="#3b82f6" stroke-width="1.3"/><circle cx="335" cy="132" r="2.5" fill="#ff5a1f"/>
+  <text x="352" y="136" class="item">WebGL</text>
+  <rect x="484" y="114" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <polygon points="503,124.5 510,128.5 510,135.5 503,139.5 496,135.5 496,128.5" fill="#22c55e" fill-opacity="0.2" stroke="#22c55e" stroke-width="1.2"/><text x="503" y="135" text-anchor="middle" class="ico-txt" fill="#4ade80">N</text>
+  <text x="520" y="136" class="item">Node.js</text>
+  <rect x="652" y="114" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <ellipse cx="671" cy="132" rx="7.5" ry="3" transform="rotate(30 671 132)" fill="none" stroke="#38bdf8" stroke-width="1"/><ellipse cx="671" cy="132" rx="7.5" ry="3" transform="rotate(-30 671 132)" fill="none" stroke="#38bdf8" stroke-width="1"/><circle cx="671" cy="132" r="2" fill="#38bdf8"/>
+  <text x="688" y="136" class="item">React / Next.js</text>
+  <text x="24" y="184" class="cat" fill="#38bdf8">AI &amp; Tools</text>
   
-  <rect x="148" y="170" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="164" cy="188" r="3.5" fill="#38bdf8"/>
-  <text x="176" y="192" class="item">Agentic AI</text>
-  <rect x="316" y="170" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="332" cy="188" r="3.5" fill="#38bdf8"/>
-  <text x="344" y="192" class="item">REST APIs</text>
-  <rect x="484" y="170" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="500" cy="188" r="3.5" fill="#38bdf8"/>
-  <text x="512" y="192" class="item">Git &amp; GitHub</text>
-  <rect x="652" y="170" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="668" cy="188" r="3.5" fill="#38bdf8"/>
-  <text x="680" y="192" class="item">GitHub Actions</text>
+  <rect x="148" y="162" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <path d="M167 173 L169 178 L174 180 L169 182 L167 187 L165 182 L160 180 L165 178 Z" fill="#a855f7"/>
+  <text x="184" y="184" class="item">Agentic AI</text>
+  <rect x="316" y="162" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <rect x="326" y="171" width="18" height="18" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/><text x="335" y="183.5" text-anchor="middle" class="ico-txt" fill="#38bdf8">{}</text>
+  <text x="352" y="184" class="item">REST APIs</text>
+  <rect x="484" y="162" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <circle cx="499" cy="176" r="2" fill="#ff5a1f"/><circle cx="499" cy="184" r="2" fill="#ff5a1f"/><circle cx="507" cy="180" r="2" fill="#38bdf8"/><path d="M499 178 V182 M501 177 L505 179" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="520" y="184" class="item">Git &amp; GitHub</text>
+  <rect x="652" y="162" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <circle cx="671" cy="180" r="7" fill="none" stroke="#3b82f6" stroke-width="1.3"/><polygon points="669.5,176.5 675,180 669.5,183.5" fill="#3b82f6"/>
+  <text x="688" y="184" class="item">GitHub Actions</text>
+
+  <line x1="24" y1="216" x2="816" y2="216" stroke="#1f2937" stroke-width="1"/>
+  <text x="24" y="236" class="wf-lbl">WORKFLOW PIPELINE  —  HOW I USE MY STACK</text>
+  
+  <rect x="24" y="246" width="182" height="44" rx="10" fill="#090e1a" stroke="#ff5a1f" stroke-width="0.9"/>
+  <text x="36" y="264" class="wf-title" fill="#ff5a1f">01. Design &amp; UI</text>
+  <text x="36" y="280" class="wf-sub">Figma · CSS · Glass</text>
+  <path class="flow-line" d="M208 268 H224" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 2"/><polygon points="222,265 228,268 222,271" fill="#60a5fa"/>
+  <rect x="228" y="246" width="182" height="44" rx="10" fill="#090e1a" stroke="#f59e0b" stroke-width="0.9"/>
+  <text x="240" y="264" class="wf-title" fill="#f59e0b">02. Core &amp; 3D</text>
+  <text x="240" y="280" class="wf-sub">TS · JS · Three.js</text>
+  <path class="flow-line" d="M412 268 H428" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 2"/><polygon points="426,265 432,268 426,271" fill="#60a5fa"/>
+  <rect x="432" y="246" width="182" height="44" rx="10" fill="#090e1a" stroke="#38bdf8" stroke-width="0.9"/>
+  <text x="444" y="264" class="wf-title" fill="#38bdf8">03. AI &amp; Backend</text>
+  <text x="444" y="280" class="wf-sub">Node · REST · Agents</text>
+  <path class="flow-line" d="M616 268 H632" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 2"/><polygon points="630,265 636,268 630,271" fill="#60a5fa"/>
+  <rect x="636" y="246" width="182" height="44" rx="10" fill="#090e1a" stroke="#3b82f6" stroke-width="0.9"/>
+  <text x="648" y="264" class="wf-title" fill="#3b82f6">04. Ship &amp; CI</text>
+  <text x="648" y="280" class="wf-sub">GitHub Actions · Vercel</text>
+  
 </svg>

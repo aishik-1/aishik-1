@@ -212,90 +212,172 @@ function buildAboutSvg(reposByName) {
       tag: "ai · lang",
       color: "#ff5a1f",
       fallbackDesc: "Cross-language communication & translation bridge prototype",
+      flow: ["Input", "AI Bridge", "Output"],
     },
     {
       name: "Jumbo-Typer-Pro",
       tag: "js · app",
       color: "#f59e0b",
       fallbackDesc: "Modern browser-based typing speed & accuracy platform",
+      flow: ["Keystrokes", "WPM Engine", "Live UI"],
     },
     {
       name: "Bio-Trail",
       tag: "ai · outdoor",
       color: "#38bdf8",
       fallbackDesc: "AI-powered outdoor companion beyond the screen",
+      flow: ["Trail GPS", "AI Guide", "Explore"],
     },
     {
       name: "Tech-Verse",
       tag: "ts · portal",
       color: "#3b82f6",
       fallbackDesc: "Student & developer portal for tech club communities",
+      flow: ["Students", "Club Hub", "Events"],
     },
   ];
 
   const cards = specs
     .map((spec, i) => {
       const repo = reposByName.get(spec.name.toLowerCase());
-      const desc = escapeXml((repo?.description || spec.fallbackDesc).replace(/\s+/g, " ").trim().slice(0, 56));
+      const desc = escapeXml((repo?.description || spec.fallbackDesc).replace(/\s+/g, " ").trim().slice(0, 52));
       const lang = escapeXml(repo?.language || "TypeScript");
       const hasLive = Boolean(repo?.homepage);
 
       const col = i % 2;
       const row = Math.floor(i / 2);
       const x = 24 + col * 402;
-      const y = 64 + row * 98;
+      const y = 62 + row * 124;
+
+      // Mini 3-step project flowchart inside each card
+      const flowNodes = spec.flow
+        .map((step, sIdx) => {
+          const nx = x + 18 + sIdx * 122;
+          const ny = y + 60;
+          const arrow =
+            sIdx < 2
+              ? `<path class="flow-line" d="M${nx + 100} ${ny + 11} H${nx + 118}" stroke="${spec.color}" stroke-width="1.4" stroke-dasharray="3 2"/><polygon points="${nx + 116},${ny + 8} ${nx + 121},${ny + 11} ${nx + 116},${ny + 14}" fill="${spec.color}"/>`
+              : "";
+          return `
+  <rect x="${nx}" y="${ny}" width="100" height="22" rx="6" fill="#0d1322" stroke="#263248" stroke-width="0.9"/>
+  <text x="${nx + 50}" y="${ny + 14.5}" text-anchor="middle" class="flow-txt">${escapeXml(step)}</text>
+  ${arrow}`;
+        })
+        .join("");
 
       return `
-  <rect x="${x}" y="${y}" width="390" height="86" rx="12" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="${x + 18}" cy="${y + 24}" r="4" fill="${spec.color}"/>
-  <text x="${x + 30}" y="${y + 28}" class="repo">${escapeXml(spec.name)}</text>
-  <rect x="${x + 296}" y="${y + 13}" width="80" height="20" rx="6" fill="#0f172a" stroke="${spec.color}" stroke-width="0.8"/>
-  <text x="${x + 336}" y="${y + 26}" text-anchor="middle" class="tag" fill="${spec.color}">${escapeXml(spec.tag)}</text>
-  <text x="${x + 18}" y="${y + 50}" class="desc">${desc}</text>
-  <text x="${x + 18}" y="${y + 72}" class="meta">${lang}</text>
-  <text x="${x + 374}" y="${y + 72}" text-anchor="end" class="live" fill="${hasLive ? "#34d399" : "#9ca3af"}">${hasLive ? "● LIVE DEPLOY ↗" : "REPOSITORY ↗"}</text>`;
+  <rect x="${x}" y="${y}" width="390" height="112" rx="12" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <circle cx="${x + 18}" cy="${y + 22}" r="4" fill="${spec.color}"/>
+  <text x="${x + 30}" y="${y + 26}" class="repo">${escapeXml(spec.name)}</text>
+  <rect x="${x + 296}" y="${y + 11}" width="80" height="20" rx="6" fill="#0f172a" stroke="${spec.color}" stroke-width="0.8"/>
+  <text x="${x + 336}" y="${y + 24}" text-anchor="middle" class="tag" fill="${spec.color}">${escapeXml(spec.tag)}</text>
+  <text x="${x + 18}" y="${y + 46}" class="desc">${desc}</text>
+  ${flowNodes}
+  <text x="${x + 18}" y="${y + 100}" class="meta">${lang}</text>
+  <text x="${x + 374}" y="${y + 100}" text-anchor="end" class="live" fill="${hasLive ? "#34d399" : "#9ca3af"}">${hasLive ? "● LIVE DEPLOY ↗" : "REPOSITORY ↗"}</text>`;
     })
     .join("");
 
-  return `<svg width="840" height="276" viewBox="0 0 840 276" fill="none" xmlns="http://www.w3.org/2000/svg">
+  return `<svg width="840" height="324" viewBox="0 0 840 324" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <style>
       .sec { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f8fafc; }
       .sec-dim { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #6b7280; }
       .repo { font: 600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f8fafc; }
       .tag { font: 600 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
-      .desc { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #9ca3af; }
+      .desc { font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #9ca3af; }
+      .flow-txt { font: 600 10px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #e2e8f0; }
       .meta { font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #cbd5e1; }
       .live { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      @keyframes dashFlow { to { stroke-dashoffset: -10; } }
+      .flow-line { animation: dashFlow 1.2s linear infinite; }
     </style>
   </defs>
 
-  <rect x="1" y="1" width="838" height="274" rx="18" fill="#05060a" stroke="#1f2937" stroke-width="1.2"/>
+  <rect x="1" y="1" width="838" height="322" rx="18" fill="#05060a" stroke="#1f2937" stroke-width="1.2"/>
   <circle cx="28" cy="26" r="4" fill="#ff5a1f"/>
-  <text x="40" y="30" class="sec">featured_projects <tspan class="sec-dim">— flagship builds</tspan></text>
+  <text x="40" y="30" class="sec">featured_projects <tspan class="sec-dim">— architecture &amp; builds</tspan></text>
   <text x="816" y="30" text-anchor="end" class="sec-dim">01</text>
   <line x1="24" y1="44" x2="816" y2="44" stroke="#1f2937" stroke-width="1"/>
   ${cards}
 </svg>`;
 }
 
+function renderTechIcon(id, x, y, color) {
+  switch (id) {
+    case "js":
+      return `<rect x="${x}" y="${y}" width="18" height="18" rx="4" fill="#f7df1e"/><text x="${x + 9}" y="${y + 13}" text-anchor="middle" class="ico-txt" fill="#090d16">JS</text>`;
+    case "ts":
+      return `<rect x="${x}" y="${y}" width="18" height="18" rx="4" fill="#3178c6"/><text x="${x + 9}" y="${y + 13}" text-anchor="middle" class="ico-txt" fill="#ffffff">TS</text>`;
+    case "py":
+      return `<rect x="${x}" y="${y}" width="18" height="18" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/><circle cx="${x + 7}" cy="${y + 7}" r="3" fill="#38bdf8"/><circle cx="${x + 11}" cy="${y + 11}" r="3" fill="#facc15"/>`;
+    case "html":
+      return `<rect x="${x}" y="${y}" width="18" height="18" rx="4" fill="#1e293b" stroke="#e34c26" stroke-width="1"/><text x="${x + 9}" y="${y + 12.5}" text-anchor="middle" class="ico-txt" fill="#fb923c">&lt;/&gt;</text>`;
+    case "three":
+      return `<polygon points="${x + 9},${y + 2} ${x + 16},${y + 15} ${x + 2},${y + 15}" fill="none" stroke="#ffffff" stroke-width="1.3"/><polygon points="${x + 9},${y + 6} ${x + 13},${y + 13} ${x + 5},${y + 13}" fill="none" stroke="${color}" stroke-width="1"/>`;
+    case "webgl":
+      return `<polygon points="${x + 9},${y + 1.5} ${x + 16},${y + 5.5} ${x + 16},${y + 12.5} ${x + 9},${y + 16.5} ${x + 2},${y + 12.5} ${x + 2},${y + 5.5}" fill="none" stroke="${color}" stroke-width="1.3"/><circle cx="${x + 9}" cy="${y + 9}" r="2.5" fill="#ff5a1f"/>`;
+    case "node":
+      return `<polygon points="${x + 9},${y + 1.5} ${x + 16},${y + 5.5} ${x + 16},${y + 12.5} ${x + 9},${y + 16.5} ${x + 2},${y + 12.5} ${x + 2},${y + 5.5}" fill="#22c55e" fill-opacity="0.2" stroke="#22c55e" stroke-width="1.2"/><text x="${x + 9}" y="${y + 12}" text-anchor="middle" class="ico-txt" fill="#4ade80">N</text>`;
+    case "react":
+      return `<ellipse cx="${x + 9}" cy="${y + 9}" rx="7.5" ry="3" transform="rotate(30 ${x + 9} ${y + 9})" fill="none" stroke="#38bdf8" stroke-width="1"/><ellipse cx="${x + 9}" cy="${y + 9}" rx="7.5" ry="3" transform="rotate(-30 ${x + 9} ${y + 9})" fill="none" stroke="#38bdf8" stroke-width="1"/><circle cx="${x + 9}" cy="${y + 9}" r="2" fill="#38bdf8"/>`;
+    case "ai":
+      return `<path d="M${x + 9} ${y + 2} L${x + 11} ${y + 7} L${x + 16} ${y + 9} L${x + 11} ${y + 11} L${x + 9} ${y + 16} L${x + 7} ${y + 11} L${x + 2} ${y + 9} L${x + 7} ${y + 7} Z" fill="#a855f7"/>`;
+    case "api":
+      return `<rect x="${x}" y="${y}" width="18" height="18" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/><text x="${x + 9}" y="${y + 12.5}" text-anchor="middle" class="ico-txt" fill="#38bdf8">{}</text>`;
+    case "git":
+      return `<circle cx="${x + 5}" cy="${y + 5}" r="2" fill="#ff5a1f"/><circle cx="${x + 5}" cy="${y + 13}" r="2" fill="#ff5a1f"/><circle cx="${x + 13}" cy="${y + 9}" r="2" fill="#38bdf8"/><path d="M${x + 5} ${y + 7} V${y + 11} M${x + 7} ${y + 6} L${x + 11} ${y + 8}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+    case "actions":
+      return `<circle cx="${x + 9}" cy="${y + 9}" r="7" fill="none" stroke="#3b82f6" stroke-width="1.3"/><polygon points="${x + 7.5},${y + 5.5} ${x + 13},${y + 9} ${x + 7.5},${y + 12.5}" fill="#3b82f6"/>`;
+    default:
+      return `<circle cx="${x + 9}" cy="${y + 9}" r="4" fill="${color}"/>`;
+  }
+}
+
 function buildStackSvg() {
   const categories = [
-    { label: "Languages", color: "#ff5a1f", items: ["JavaScript", "TypeScript", "Python", "HTML / CSS"] },
-    { label: "3D & Web", color: "#3b82f6", items: ["Three.js", "WebGL", "Node.js", "React / Next.js"] },
-    { label: "AI & Tools", color: "#38bdf8", items: ["Agentic AI", "REST APIs", "Git & GitHub", "GitHub Actions"] },
+    {
+      label: "Languages",
+      color: "#ff5a1f",
+      items: [
+        { name: "JavaScript", icon: "js" },
+        { name: "TypeScript", icon: "ts" },
+        { name: "Python", icon: "py" },
+        { name: "HTML / CSS", icon: "html" },
+      ],
+    },
+    {
+      label: "3D & Web",
+      color: "#3b82f6",
+      items: [
+        { name: "Three.js", icon: "three" },
+        { name: "WebGL", icon: "webgl" },
+        { name: "Node.js", icon: "node" },
+        { name: "React / Next.js", icon: "react" },
+      ],
+    },
+    {
+      label: "AI & Tools",
+      color: "#38bdf8",
+      items: [
+        { name: "Agentic AI", icon: "ai" },
+        { name: "REST APIs", icon: "api" },
+        { name: "Git & GitHub", icon: "git" },
+        { name: "GitHub Actions", icon: "actions" },
+      ],
+    },
   ];
 
   const rows = categories
     .map((cat, rIdx) => {
-      const y = 70 + rIdx * 50;
+      const y = 66 + rIdx * 48;
       const cards = cat.items
         .map((item, cIdx) => {
           const x = 148 + cIdx * 168;
           return `
   <rect x="${x}" y="${y}" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="${x + 16}" cy="${y + 18}" r="3.5" fill="${cat.color}"/>
-  <text x="${x + 28}" y="${y + 22}" class="item">${escapeXml(item)}</text>`;
+  ${renderTechIcon(item.icon, x + 10, y + 9, cat.color)}
+  <text x="${x + 36}" y="${y + 22}" class="item">${escapeXml(item.name)}</text>`;
         })
         .join("");
 
@@ -305,23 +387,57 @@ function buildStackSvg() {
     })
     .join("");
 
-  return `<svg width="840" height="230" viewBox="0 0 840 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // Workflow Flowchart at bottom of Stack card
+  const workflow = [
+    { title: "01. Design & UI", sub: "Figma · CSS · Glass", color: "#ff5a1f" },
+    { title: "02. Core & 3D", sub: "TS · JS · Three.js", color: "#f59e0b" },
+    { title: "03. AI & Backend", sub: "Node · REST · Agents", color: "#38bdf8" },
+    { title: "04. Ship & CI", sub: "GitHub Actions · Vercel", color: "#3b82f6" },
+  ];
+
+  const wfSvg = workflow
+    .map((step, i) => {
+      const x = 24 + i * 204;
+      const y = 246;
+      const arrow =
+        i < 3
+          ? `<path class="flow-line" d="M${x + 184} ${y + 22} H${x + 200}" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 2"/><polygon points="${x + 198},${y + 19} ${x + 204},${y + 22} ${x + 198},${y + 25}" fill="#60a5fa"/>`
+          : "";
+      return `
+  <rect x="${x}" y="${y}" width="182" height="44" rx="10" fill="#090e1a" stroke="${step.color}" stroke-width="0.9"/>
+  <text x="${x + 12}" y="${y + 18}" class="wf-title" fill="${step.color}">${escapeXml(step.title)}</text>
+  <text x="${x + 12}" y="${y + 34}" class="wf-sub">${escapeXml(step.sub)}</text>
+  ${arrow}`;
+    })
+    .join("");
+
+  return `<svg width="840" height="314" viewBox="0 0 840 314" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <style>
       .sec { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f8fafc; }
       .sec-dim { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #6b7280; }
       .cat { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
       .item { font: 500 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #e2e8f0; }
+      .ico-txt { font: 800 8.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .wf-lbl { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #9ca3af; letter-spacing: 0.8px; }
+      .wf-title { font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .wf-sub { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #cbd5e1; }
+      @keyframes dashFlow { to { stroke-dashoffset: -10; } }
+      .flow-line { animation: dashFlow 1.2s linear infinite; }
     </style>
   </defs>
 
-  <rect x="1" y="1" width="838" height="228" rx="18" fill="#05060a" stroke="#1f2937" stroke-width="1.2"/>
+  <rect x="1" y="1" width="838" height="312" rx="18" fill="#05060a" stroke="#1f2937" stroke-width="1.2"/>
   <circle cx="28" cy="26" r="4" fill="#3b82f6"/>
-  <text x="40" y="30" class="sec">stack <tspan class="sec-dim">— ls ~/stack</tspan></text>
+  <text x="40" y="30" class="sec">stack <tspan class="sec-dim">— icons &amp; build workflow</tspan></text>
   <text x="816" y="30" text-anchor="end" class="sec-dim">02</text>
   <line x1="24" y1="44" x2="816" y2="44" stroke="#1f2937" stroke-width="1"/>
 
   ${rows}
+
+  <line x1="24" y1="216" x2="816" y2="216" stroke="#1f2937" stroke-width="1"/>
+  <text x="24" y="236" class="wf-lbl">WORKFLOW PIPELINE  —  HOW I USE MY STACK</text>
+  ${wfSvg}
 </svg>`;
 }
 
