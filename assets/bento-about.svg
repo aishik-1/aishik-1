@@ -1,49 +1,52 @@
-<svg width="840" height="260" viewBox="0 0 840 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="840" height="276" viewBox="0 0 840 276" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <style>
       .sec { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f8fafc; }
       .sec-dim { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #6b7280; }
-      .hash { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
-      .tag { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
-      .msg { font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #e2e8f0; }
-      .arrow { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .repo { font: 600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f8fafc; }
+      .tag { font: 600 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .desc { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #9ca3af; }
+      .meta { font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #cbd5e1; }
+      .live { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
     </style>
   </defs>
 
-  <rect x="1" y="1" width="838" height="258" rx="18" fill="#05060a" stroke="#1f2937" stroke-width="1.2"/>
+  <rect x="1" y="1" width="838" height="274" rx="18" fill="#05060a" stroke="#1f2937" stroke-width="1.2"/>
   <circle cx="28" cy="26" r="4" fill="#ff5a1f"/>
-  <text x="40" y="30" class="sec">projects <tspan class="sec-dim">— git log --graph</tspan></text>
+  <text x="40" y="30" class="sec">featured_projects <tspan class="sec-dim">— flagship builds</tspan></text>
   <text x="816" y="30" text-anchor="end" class="sec-dim">01</text>
   <line x1="24" y1="44" x2="816" y2="44" stroke="#1f2937" stroke-width="1"/>
-
-  <line x1="30" y1="74" x2="30" y2="212" stroke="#374151" stroke-width="1.5"/>
   
-  <rect x="44" y="60" width="772" height="34" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="30" cy="77" r="4.5" fill="#05060a" stroke="#ff5a1f" stroke-width="2"/>
-  <text x="58" y="81" class="hash" fill="#ff5a1f">HEAD</text>
-  <rect x="122" y="67" width="58" height="20" rx="6" fill="#0f172a" stroke="#ff5a1f" stroke-width="0.8"/>
-  <text x="151" y="80" text-anchor="middle" class="tag" fill="#ff5a1f">3d-web</text>
-  <text x="196" y="81" class="msg">Tech-Club — Interactive 3D &amp; WebGL portfolio</text>
-  <text x="798" y="81" text-anchor="end" class="arrow" fill="#ff5a1f">↗</text>
-  <rect x="44" y="104" width="772" height="34" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="30" cy="121" r="4.5" fill="#05060a" stroke="#f59e0b" stroke-width="2"/>
-  <text x="58" y="125" class="hash" fill="#f59e0b">a7f3c1</text>
-  <rect x="122" y="111" width="58" height="20" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="0.8"/>
-  <text x="151" y="124" text-anchor="middle" class="tag" fill="#f59e0b">ai</text>
-  <text x="196" y="125" class="msg">Garden — Flowers</text>
-  <text x="798" y="125" text-anchor="end" class="arrow" fill="#f59e0b">↗</text>
-  <rect x="44" y="148" width="772" height="34" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="30" cy="165" r="4.5" fill="#05060a" stroke="#60a5fa" stroke-width="2"/>
-  <text x="58" y="169" class="hash" fill="#60a5fa">9b4e20</text>
-  <rect x="122" y="155" width="58" height="20" rx="6" fill="#0f172a" stroke="#60a5fa" stroke-width="0.8"/>
-  <text x="151" y="168" text-anchor="middle" class="tag" fill="#60a5fa">ts</text>
-  <text x="196" y="169" class="msg">My-Portfolio-Aishik-Roy- — Personal portfolio website of Aishik Roy</text>
-  <text x="798" y="169" text-anchor="end" class="arrow" fill="#60a5fa">↗</text>
-  <rect x="44" y="192" width="772" height="34" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="30" cy="209" r="4.5" fill="#05060a" stroke="#38bdf8" stroke-width="2"/>
-  <text x="58" y="213" class="hash" fill="#38bdf8">4d18e9</text>
-  <rect x="122" y="199" width="58" height="20" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="0.8"/>
-  <text x="151" y="212" text-anchor="middle" class="tag" fill="#38bdf8">js</text>
-  <text x="196" y="213" class="msg">Web-Dev-Assignments — Modern JavaScript application</text>
-  <text x="798" y="213" text-anchor="end" class="arrow" fill="#38bdf8">↗</text>
+  <rect x="24" y="64" width="390" height="86" rx="12" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <circle cx="42" cy="88" r="4" fill="#ff5a1f"/>
+  <text x="54" y="92" class="repo">BhashaBridge</text>
+  <rect x="320" y="77" width="80" height="20" rx="6" fill="#0f172a" stroke="#ff5a1f" stroke-width="0.8"/>
+  <text x="360" y="90" text-anchor="middle" class="tag" fill="#ff5a1f">ai · lang</text>
+  <text x="42" y="114" class="desc">BhashaBridge Prototype link</text>
+  <text x="42" y="136" class="meta">TypeScript</text>
+  <text x="398" y="136" text-anchor="end" class="live" fill="#34d399">● LIVE DEPLOY ↗</text>
+  <rect x="426" y="64" width="390" height="86" rx="12" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <circle cx="444" cy="88" r="4" fill="#f59e0b"/>
+  <text x="456" y="92" class="repo">Jumbo-Typer-Pro</text>
+  <rect x="722" y="77" width="80" height="20" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="0.8"/>
+  <text x="762" y="90" text-anchor="middle" class="tag" fill="#f59e0b">js · app</text>
+  <text x="444" y="114" class="desc">Jumbo Typer Pro is a modern, browser-based typing platfo</text>
+  <text x="444" y="136" class="meta">JavaScript</text>
+  <text x="800" y="136" text-anchor="end" class="live" fill="#34d399">● LIVE DEPLOY ↗</text>
+  <rect x="24" y="162" width="390" height="86" rx="12" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <circle cx="42" cy="186" r="4" fill="#38bdf8"/>
+  <text x="54" y="190" class="repo">Bio-Trail</text>
+  <rect x="320" y="175" width="80" height="20" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="0.8"/>
+  <text x="360" y="188" text-anchor="middle" class="tag" fill="#38bdf8">ai · outdoor</text>
+  <text x="42" y="212" class="desc">AI That Takes You Beyond the Screen I built an AI-powere</text>
+  <text x="42" y="234" class="meta">TypeScript</text>
+  <text x="398" y="234" text-anchor="end" class="live" fill="#34d399">● LIVE DEPLOY ↗</text>
+  <rect x="426" y="162" width="390" height="86" rx="12" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <circle cx="444" cy="186" r="4" fill="#3b82f6"/>
+  <text x="456" y="190" class="repo">Tech-Verse</text>
+  <rect x="722" y="175" width="80" height="20" rx="6" fill="#0f172a" stroke="#3b82f6" stroke-width="0.8"/>
+  <text x="762" y="188" text-anchor="middle" class="tag" fill="#3b82f6">ts · portal</text>
+  <text x="444" y="212" class="desc">Portal use for tech club students</text>
+  <text x="444" y="234" class="meta">TypeScript</text>
+  <text x="800" y="234" text-anchor="end" class="live" fill="#34d399">● LIVE DEPLOY ↗</text>
 </svg>

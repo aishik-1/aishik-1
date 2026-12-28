@@ -29,7 +29,7 @@
   <rect x="652" y="70" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
   <circle cx="668" cy="88" r="3.5" fill="#ff5a1f"/>
   <text x="680" y="92" class="item">HTML / CSS</text>
-  <text x="24" y="142" class="cat" fill="#3b82f6">3D & Web</text>
+  <text x="24" y="142" class="cat" fill="#3b82f6">3D &amp; Web</text>
   
   <rect x="148" y="120" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
   <circle cx="164" cy="138" r="3.5" fill="#3b82f6"/>
@@ -43,7 +43,7 @@
   <rect x="652" y="120" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
   <circle cx="668" cy="138" r="3.5" fill="#3b82f6"/>
   <text x="680" y="142" class="item">React / Next.js</text>
-  <text x="24" y="192" class="cat" fill="#38bdf8">AI & Tools</text>
+  <text x="24" y="192" class="cat" fill="#38bdf8">AI &amp; Tools</text>
   
   <rect x="148" y="170" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
   <circle cx="164" cy="188" r="3.5" fill="#38bdf8"/>
@@ -53,7 +53,7 @@
   <text x="344" y="192" class="item">REST APIs</text>
   <rect x="484" y="170" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
   <circle cx="500" cy="188" r="3.5" fill="#38bdf8"/>
-  <text x="512" y="192" class="item">Git & GitHub</text>
+  <text x="512" y="192" class="item">Git &amp; GitHub</text>
   <rect x="652" y="170" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
   <circle cx="668" cy="188" r="3.5" fill="#38bdf8"/>
   <text x="680" y="192" class="item">GitHub Actions</text>

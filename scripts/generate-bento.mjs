@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Generates ultra-clean, PFP-matched atmospheric SVGs for GitHub Profile README
- * (zero external dependencies, Node 18+).
+ * Generates PFP-matched, XML-safe atmospheric SVGs for GitHub Profile README
+ * featuring BhashaBridge, Jumbo-Typer-Pro, Bio-Trail, and Tech-Verse.
  *
  * Usage:
  *   GITHUB_USERNAME=aishik-1 node scripts/generate-bento.mjs
@@ -13,6 +13,8 @@ import path from "node:path";
 const USERNAME = process.env.GITHUB_USERNAME || process.env.GITHUB_REPOSITORY_OWNER || "aishik-1";
 const TOKEN = process.env.GITHUB_TOKEN || "";
 const OUT_DIR = path.resolve("assets");
+
+const PRIORITY_REPOS = ["BhashaBridge", "Jumbo-Typer-Pro", "Bio-Trail", "Tech-Verse"];
 
 const headers = {
   Accept: "application/vnd.github+json",
@@ -52,12 +54,22 @@ function buildHeroSvg(user, avatarDataUri) {
   const login = escapeXml(user.login);
   const location = escapeXml((user.location || "India · IST").toUpperCase());
   const bio = escapeXml(
-    (user.bio || "Building atmospheric 3D web experiences, AI tools & modern JavaScript applications.").slice(0, 86)
+    (user.bio || "Building atmospheric 3D web experiences, AI companions & full-stack tools.").slice(0, 86)
   );
 
   const avatarImage = avatarDataUri
     ? `<image href="${avatarDataUri}" x="42" y="72" width="136" height="136" clip-path="url(#pfpClip)" preserveAspectRatio="xMidYMid slice"/>`
     : `<rect x="42" y="72" width="136" height="136" rx="22" fill="#111827"/>`;
+
+  // Subtle animated audio/telemetry equalizer bars
+  let bars = "";
+  const barHeights = [8, 16, 11, 20, 14, 9, 18, 12];
+  barHeights.forEach((h, i) => {
+    const x = 676 + i * 9;
+    const y = 198 - h;
+    const color = i < 4 ? "#ff5a1f" : "#3b82f6";
+    bars += `<rect class="eq" x="${x}" y="${y}" width="4" height="${h}" rx="2" fill="${color}" style="animation-delay:${(i * 0.14).toFixed(2)}s"/>`;
+  });
 
   return `<svg width="840" height="260" viewBox="0 0 840 260" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -89,9 +101,9 @@ function buildHeroSvg(user, avatarDataUri) {
       .bio { font: 400 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #cbd5e1; }
       .pill { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #e2e8f0; }
       @keyframes aura { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
-      @keyframes sweep { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.95; } }
+      @keyframes eqPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.95; } }
       .aura { animation: aura 4s ease-in-out infinite; }
-      .sweep { animation: sweep 3.2s ease-in-out infinite; }
+      .eq { animation: eqPulse 1.8s ease-in-out infinite; }
     </style>
   </defs>
 
@@ -99,34 +111,30 @@ function buildHeroSvg(user, avatarDataUri) {
   <rect class="aura" x="1" y="1" width="838" height="258" rx="20" fill="url(#warmGlow)"/>
   <rect class="aura" x="1" y="1" width="838" height="258" rx="20" fill="url(#coolGlow)"/>
 
-  <!-- Top Editorial Bar -->
   <circle cx="30" cy="28" r="4" fill="url(#prismBorder)"/>
   <text x="44" y="32" class="top">${escapeXml(name.toUpperCase())}</text>
   <text x="812" y="32" text-anchor="end" class="top">${location}</text>
   <line x1="24" y1="46" x2="816" y2="46" stroke="#1f2937" stroke-width="1"/>
 
-  <!-- PFP with Chromatic Prism Frame -->
-  <rect class="sweep" x="39" y="69" width="142" height="142" rx="24" stroke="url(#prismBorder)" stroke-width="2" fill="none"/>
+  <rect x="39" y="69" width="142" height="142" rx="24" stroke="url(#prismBorder)" stroke-width="2" fill="none"/>
   ${avatarImage}
 
-  <!-- Profile Details -->
   <text x="212" y="108" class="name">${name}</text>
   <text x="212" y="134" class="handle">@${login}  ·  JavaScript  ·  TypeScript  ·  Three.js  ·  AI</text>
   <text x="212" y="166" class="bio">${bio}</text>
 
-  <!-- Subtle Prism Divider Bar -->
-  <rect class="sweep" x="212" y="192" width="160" height="3" rx="1.5" fill="url(#prismBorder)"/>
+  <rect x="212" y="192" width="160" height="3" rx="1.5" fill="url(#prismBorder)"/>
   <text x="386" y="197" class="pill" fill="#9ca3af">THREE.JS 3D EXPERIENCE  ↗</text>
+  ${bars}
 </svg>`;
 }
 
 function buildScenerySvg() {
-  // Realistic atmospheric alpine mountain & reflective lake scenery matching PFP prism light
   let stars = "";
   for (let i = 0; i < 36; i++) {
     const sx = (i * 89 + 31) % 820;
     const sy = (i * 37 + 12) % 72;
-    const r = (i % 3 === 0) ? 1.3 : 0.85;
+    const r = i % 3 === 0 ? 1.3 : 0.85;
     stars += `<circle class="star" cx="${sx}" cy="${sy}" r="${r}" fill="#e2e8f0" style="animation-delay:${(i * 0.18).toFixed(2)}s"/>`;
   }
 
@@ -135,7 +143,7 @@ function buildScenerySvg() {
     const y = 132 + i * 5;
     const w = 160 - i * 8;
     const x = 420 - w / 2 + Math.sin(i) * 18;
-    ripples += `<rect class="ripple" x="${x}" y="${y}" width="${w}" height="1.5" rx="0.75" fill="url(#prismHoriz)" opacity="${(0.32 - i * 0.025).toFixed(2)}" style="animation-delay:${(i * 0.2).toFixed(2)}s"/>`;
+    ripples += `<rect class="ripple" x="${x.toFixed(1)}" y="${y}" width="${w}" height="1.5" rx="0.75" fill="url(#prismHoriz)" opacity="${(0.32 - i * 0.025).toFixed(2)}" style="animation-delay:${(i * 0.2).toFixed(2)}s"/>`;
   }
 
   return `<svg width="840" height="190" viewBox="0 0 840 190" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -182,25 +190,14 @@ function buildScenerySvg() {
   <g clip-path="url(#sceneClip)">
     <rect x="1" y="1" width="838" height="188" fill="url(#nightSky)"/>
     ${stars}
-
-    <!-- Chromatic Prism Horizon Glow -->
     <rect x="0" y="0" width="840" height="190" fill="url(#warmPillar)"/>
     <rect x="0" y="0" width="840" height="190" fill="url(#coolPillar)"/>
-
-    <!-- Distant Atmospheric Mountain Ridge -->
     <path d="M0 124 L95 78 L180 105 L290 62 L390 98 L475 56 L580 96 L685 68 L770 102 L840 76 L840 128 L0 128 Z" fill="#0b0f1b"/>
-    <!-- Midground Mountain Silhouette -->
     <path d="M0 128 L65 102 L150 118 L240 88 L345 120 L430 92 L525 118 L630 86 L740 116 L840 94 L840 128 L0 128 Z" fill="#070a12"/>
-
-    <!-- Horizon Mist -->
     <rect class="mist" x="-20" y="98" width="880" height="30" fill="url(#mist)"/>
-
-    <!-- Reflective Alpine Lake -->
     <rect x="0" y="128" width="840" height="62" fill="#04060c"/>
     <line x1="0" y1="128" x2="840" y2="128" stroke="url(#prismHoriz)" stroke-width="1.2" opacity="0.7"/>
     ${ripples}
-
-    <!-- Minimal Overlay Label -->
     <text x="26" y="30" class="lbl">ATMOSPHERIC 3D SCENERY  ·  THREE.JS</text>
     <text x="814" y="30" text-anchor="end" class="sub">ENTER LIVE SCENE  ↗</text>
   </g>
@@ -208,69 +205,77 @@ function buildScenerySvg() {
 </svg>`;
 }
 
-function buildAboutSvg(repos) {
-  const curated = repos.slice(0, 4);
-  const rows = [
+function buildAboutSvg(reposByName) {
+  const specs = [
     {
-      hash: "HEAD",
-      tag: "3d-web",
+      name: "BhashaBridge",
+      tag: "ai · lang",
       color: "#ff5a1f",
-      msg: curated[0] ? `${curated[0].name} — ${(curated[0].description || "Interactive 3D & WebGL portfolio").slice(0, 52)}` : "Three.js real-time atmospheric 3D web experiences",
+      fallbackDesc: "Cross-language communication & translation bridge prototype",
     },
     {
-      hash: "a7f3c1",
-      tag: "ai",
+      name: "Jumbo-Typer-Pro",
+      tag: "js · app",
       color: "#f59e0b",
-      msg: curated[1] ? `${curated[1].name} — ${(curated[1].description || "AI-powered companion & prototype").slice(0, 52)}` : "AI-powered applications & intelligent assistants",
+      fallbackDesc: "Modern browser-based typing speed & accuracy platform",
     },
     {
-      hash: "9b4e20",
-      tag: "ts",
-      color: "#60a5fa",
-      msg: curated[2] ? `${curated[2].name} — ${(curated[2].description || "TypeScript & modern web architecture").slice(0, 52)}` : "TypeScript & full-stack web engineering",
-    },
-    {
-      hash: "4d18e9",
-      tag: "js",
+      name: "Bio-Trail",
+      tag: "ai · outdoor",
       color: "#38bdf8",
-      msg: curated[3] ? `${curated[3].name} — ${(curated[3].description || "Modern JavaScript application").slice(0, 52)}` : "Interactive UI & Node.js automation",
+      fallbackDesc: "AI-powered outdoor companion beyond the screen",
+    },
+    {
+      name: "Tech-Verse",
+      tag: "ts · portal",
+      color: "#3b82f6",
+      fallbackDesc: "Student & developer portal for tech club communities",
     },
   ];
 
-  const rowSvg = rows
-    .map((r, i) => {
-      const y = 76 + i * 44;
+  const cards = specs
+    .map((spec, i) => {
+      const repo = reposByName.get(spec.name.toLowerCase());
+      const desc = escapeXml((repo?.description || spec.fallbackDesc).replace(/\s+/g, " ").trim().slice(0, 56));
+      const lang = escapeXml(repo?.language || "TypeScript");
+      const hasLive = Boolean(repo?.homepage);
+
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const x = 24 + col * 402;
+      const y = 64 + row * 98;
+
       return `
-  <rect x="44" y="${y - 16}" width="772" height="34" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
-  <circle cx="30" cy="${y + 1}" r="4.5" fill="#05060a" stroke="${r.color}" stroke-width="2"/>
-  <text x="58" y="${y + 5}" class="hash" fill="${r.color}">${r.hash}</text>
-  <rect x="122" y="${y - 9}" width="58" height="20" rx="6" fill="#0f172a" stroke="${r.color}" stroke-width="0.8"/>
-  <text x="151" y="${y + 4}" text-anchor="middle" class="tag" fill="${r.color}">${r.tag}</text>
-  <text x="196" y="${y + 5}" class="msg">${escapeXml(r.msg)}</text>
-  <text x="798" y="${y + 5}" text-anchor="end" class="arrow" fill="${r.color}">↗</text>`;
+  <rect x="${x}" y="${y}" width="390" height="86" rx="12" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <circle cx="${x + 18}" cy="${y + 24}" r="4" fill="${spec.color}"/>
+  <text x="${x + 30}" y="${y + 28}" class="repo">${escapeXml(spec.name)}</text>
+  <rect x="${x + 296}" y="${y + 13}" width="80" height="20" rx="6" fill="#0f172a" stroke="${spec.color}" stroke-width="0.8"/>
+  <text x="${x + 336}" y="${y + 26}" text-anchor="middle" class="tag" fill="${spec.color}">${escapeXml(spec.tag)}</text>
+  <text x="${x + 18}" y="${y + 50}" class="desc">${desc}</text>
+  <text x="${x + 18}" y="${y + 72}" class="meta">${lang}</text>
+  <text x="${x + 374}" y="${y + 72}" text-anchor="end" class="live" fill="${hasLive ? "#34d399" : "#9ca3af"}">${hasLive ? "● LIVE DEPLOY ↗" : "REPOSITORY ↗"}</text>`;
     })
     .join("");
 
-  return `<svg width="840" height="260" viewBox="0 0 840 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+  return `<svg width="840" height="276" viewBox="0 0 840 276" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <style>
       .sec { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f8fafc; }
       .sec-dim { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #6b7280; }
-      .hash { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
-      .tag { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
-      .msg { font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #e2e8f0; }
-      .arrow { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .repo { font: 600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f8fafc; }
+      .tag { font: 600 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .desc { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #9ca3af; }
+      .meta { font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #cbd5e1; }
+      .live { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
     </style>
   </defs>
 
-  <rect x="1" y="1" width="838" height="258" rx="18" fill="#05060a" stroke="#1f2937" stroke-width="1.2"/>
+  <rect x="1" y="1" width="838" height="274" rx="18" fill="#05060a" stroke="#1f2937" stroke-width="1.2"/>
   <circle cx="28" cy="26" r="4" fill="#ff5a1f"/>
-  <text x="40" y="30" class="sec">projects <tspan class="sec-dim">— git log --graph</tspan></text>
+  <text x="40" y="30" class="sec">featured_projects <tspan class="sec-dim">— flagship builds</tspan></text>
   <text x="816" y="30" text-anchor="end" class="sec-dim">01</text>
   <line x1="24" y1="44" x2="816" y2="44" stroke="#1f2937" stroke-width="1"/>
-
-  <line x1="30" y1="74" x2="30" y2="212" stroke="#374151" stroke-width="1.5"/>
-  ${rowSvg}
+  ${cards}
 </svg>`;
 }
 
@@ -290,12 +295,12 @@ function buildStackSvg() {
           return `
   <rect x="${x}" y="${y}" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
   <circle cx="${x + 16}" cy="${y + 18}" r="3.5" fill="${cat.color}"/>
-  <text x="${x + 28}" y="${y + 22}" class="item">${item}</text>`;
+  <text x="${x + 28}" y="${y + 22}" class="item">${escapeXml(item)}</text>`;
         })
         .join("");
 
       return `
-  <text x="24" y="${y + 22}" class="cat" fill="${cat.color}">${cat.label}</text>
+  <text x="24" y="${y + 22}" class="cat" fill="${cat.color}">${escapeXml(cat.label)}</text>
   ${cards}`;
     })
     .join("");
@@ -328,23 +333,17 @@ async function main() {
   ]);
 
   const avatarDataUri = await fetchAvatarDataUri(user.avatar_url);
-
-  const nonForks = repos.filter(
-    (r) => !r.fork && r.name.toLowerCase() !== USERNAME.toLowerCase()
-  );
-  const featured = [...nonForks].sort(
-    (a, b) => b.stargazers_count - a.stargazers_count || new Date(b.pushed_at) - new Date(a.pushed_at)
-  );
+  const reposByName = new Map(repos.map((r) => [r.name.toLowerCase(), r]));
 
   await fs.mkdir(OUT_DIR, { recursive: true });
   await Promise.all([
     fs.writeFile(path.join(OUT_DIR, "bento-hero.svg"), buildHeroSvg(user, avatarDataUri)),
     fs.writeFile(path.join(OUT_DIR, "bento-scenery.svg"), buildScenerySvg()),
-    fs.writeFile(path.join(OUT_DIR, "bento-about.svg"), buildAboutSvg(featured)),
+    fs.writeFile(path.join(OUT_DIR, "bento-about.svg"), buildAboutSvg(reposByName)),
     fs.writeFile(path.join(OUT_DIR, "bento-stack.svg"), buildStackSvg()),
   ]);
 
-  console.log(`Generated 4 PFP-matched atmospheric SVGs in ${OUT_DIR}`);
+  console.log(`Generated 4 XML-safe PFP-matched SVGs in ${OUT_DIR}`);
 }
 
 main().catch((err) => {
