@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Generates pixel-art + terminal-inspired, always-animated Bento SVGs
- * for GitHub Profile README (zero external dependencies, Node 18+).
+ * Generates ultra-clean, PFP-matched atmospheric SVGs for GitHub Profile README
+ * (zero external dependencies, Node 18+).
  *
  * Usage:
  *   GITHUB_USERNAME=aishik-1 node scripts/generate-bento.mjs
@@ -16,7 +16,7 @@ const OUT_DIR = path.resolve("assets");
 
 const headers = {
   Accept: "application/vnd.github+json",
-  "User-Agent": "pixel-profile-generator",
+  "User-Agent": "atmospheric-profile-generator",
   ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}),
 };
 
@@ -24,6 +24,18 @@ async function ghFetch(url) {
   const res = await fetch(url, { headers });
   if (!res.ok) throw new Error(`GitHub API error ${res.status} for ${url}`);
   return res.json();
+}
+
+async function fetchAvatarDataUri(avatarUrl) {
+  try {
+    const res = await fetch(avatarUrl);
+    if (!res.ok) return "";
+    const buf = Buffer.from(await res.arrayBuffer());
+    const mime = res.headers.get("content-type") || "image/jpeg";
+    return `data:${mime};base64,${buf.toString("base64")}`;
+  } catch {
+    return "";
+  }
 }
 
 function escapeXml(str = "") {
@@ -35,232 +47,164 @@ function escapeXml(str = "") {
     .replace(/'/g, "&apos;");
 }
 
-// 5x7 Pixel-Art Bitmap Font for blocky gradient letters
-const PIXEL_FONT = {
-  A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
-  I: ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
-  S: ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
-  H: ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
-  K: ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
-  ".": ["00000", "00000", "00000", "00000", "00000", "01100", "01100"],
-};
+function buildHeroSvg(user, avatarDataUri) {
+  const name = escapeXml(user.name || user.login);
+  const login = escapeXml(user.login);
+  const location = escapeXml((user.location || "India · IST").toUpperCase());
+  const bio = escapeXml(
+    (user.bio || "Building atmospheric 3D web experiences, AI tools & modern JavaScript applications.").slice(0, 86)
+  );
 
-function renderPixelWord(word, startX, startY, cell = 11, gap = 3) {
-  const palette = ["#22d3ee", "#38bdf8", "#818cf8", "#a855f7", "#d946ef", "#f472b6"];
-  let rects = "";
-  let cursorX = startX;
+  const avatarImage = avatarDataUri
+    ? `<image href="${avatarDataUri}" x="42" y="72" width="136" height="136" clip-path="url(#pfpClip)" preserveAspectRatio="xMidYMid slice"/>`
+    : `<rect x="42" y="72" width="136" height="136" rx="22" fill="#111827"/>`;
 
-  for (let chIdx = 0; chIdx < word.length; chIdx++) {
-    const ch = word[chIdx].toUpperCase();
-    const grid = PIXEL_FONT[ch];
-    if (!grid) {
-      cursorX += cell * 3;
-      continue;
-    }
-    for (let r = 0; r < grid.length; r++) {
-      for (let c = 0; c < grid[r].length; c++) {
-        if (grid[r][c] === "1") {
-          const x = cursorX + c * (cell + gap);
-          const y = startY + r * (cell + gap);
-          const colorIdx = Math.min(palette.length - 1, Math.floor(((x - startX) / 420) * palette.length));
-          const color = palette[Math.max(0, colorIdx)];
-          const delay = ((r + c + chIdx) * 0.08).toFixed(2);
-          rects += `<rect class="px" x="${x}" y="${y}" width="${cell}" height="${cell}" rx="2" fill="${color}" style="animation-delay:${delay}s"/>`;
-        }
-      }
-    }
-    cursorX += grid[0].length * (cell + gap) + cell * 1.1;
-  }
-  return rects;
-}
-
-function renderPixelMosaicAvatar(startX, startY) {
-  // Deterministic 14x14 cyber-mosaic portrait pattern inside circular mask
-  const colors = ["#0f172a", "#1e1b4b", "#312e81", "#22d3ee", "#818cf8", "#c084fc", "#f472b6", "#fb923c"];
-  let cells = "";
-  const size = 11;
-  const step = 12;
-  const cx = 6.5;
-  const cy = 6.5;
-
-  for (let r = 0; r < 14; r++) {
-    for (let c = 0; c < 14; c++) {
-      const dist = Math.hypot(c - cx, r - cy);
-      if (dist > 6.7) continue;
-      // Mirror horizontally for cool cyber-sprite symmetry
-      const mc = c < 7 ? c : 13 - c;
-      const hash = (r * 7 + mc * 13 + r * mc) % colors.length;
-      const fill = colors[hash];
-      const x = startX + c * step;
-      const y = startY + r * step;
-      const delay = ((r + mc) * 0.12).toFixed(2);
-      cells += `<rect class="mosaic" x="${x}" y="${y}" width="${size}" height="${size}" rx="2" fill="${fill}" style="animation-delay:${delay}s"/>`;
-    }
-  }
-  return cells;
-}
-
-function buildHeroSvg(user) {
-  const name = escapeXml((user.name || user.login).toUpperCase()).slice(0, 24);
-  const location = escapeXml((user.location || "INDIA / IST").toUpperCase()).slice(0, 22);
-  const pixelWord = renderPixelWord("AISHIK.", 286, 86, 10, 2);
-  const mosaic = renderPixelMosaicAvatar(56, 70);
-
-  // Decorative top-right pixel matrix
-  let matrix = "";
-  const mColors = ["#22d3ee", "#38bdf8", "#818cf8", "#a855f7", "#f472b6"];
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 14; c++) {
-      if ((r + c) % 2 === 0 || (r * c) % 3 === 1) {
-        const col = mColors[(r + c) % mColors.length];
-        matrix += `<rect class="px" x="${650 + c * 11}" y="${58 + r * 11}" width="7" height="7" rx="1.5" fill="${col}" opacity="0.7" style="animation-delay:${(c * 0.1).toFixed(2)}s"/>`;
-      }
-    }
-  }
-
-  return `<svg width="840" height="290" viewBox="0 0 840 290" fill="none" xmlns="http://www.w3.org/2000/svg">
+  return `<svg width="840" height="260" viewBox="0 0 840 260" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="840" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#05060a"/>
+      <stop offset="55%" stop-color="#0a0d16"/>
+      <stop offset="100%" stop-color="#06080f"/>
+    </linearGradient>
+    <linearGradient id="prismBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff5a1f"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <radialGradient id="warmGlow" cx="0.16" cy="0.55" r="0.35">
+      <stop offset="0%" stop-color="#ff5a1f" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ff5a1f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coolGlow" cx="0.24" cy="0.55" r="0.38">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="pfpClip">
+      <rect x="42" y="72" width="136" height="136" rx="22"/>
+    </clipPath>
     <style>
-      .top-lbl { font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94a3b8; letter-spacing: 1.2px; }
-      .prompt { font: 500 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94a3b8; }
-      .drop { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #38bdf8; }
-      .tagline { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #cbd5e1; letter-spacing: 0.4px; }
-      @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.25; } }
-      @keyframes pxPulse { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; filter: brightness(1.25); } }
-      @keyframes mosaicGlow { 0%, 100% { opacity: 0.78; } 50% { opacity: 1; } }
-      .blink { animation: blink 1.3s infinite; }
-      .px { animation: pxPulse 2.6s ease-in-out infinite; }
-      .mosaic { animation: mosaicGlow 3s ease-in-out infinite; }
+      .top { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #9ca3af; letter-spacing: 1.4px; }
+      .name { font: 700 36px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f8fafc; letter-spacing: -0.8px; }
+      .handle { font: 500 13.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #93c5fd; }
+      .bio { font: 400 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #cbd5e1; }
+      .pill { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #e2e8f0; }
+      @keyframes aura { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
+      @keyframes sweep { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.95; } }
+      .aura { animation: aura 4s ease-in-out infinite; }
+      .sweep { animation: sweep 3.2s ease-in-out infinite; }
     </style>
   </defs>
 
-  <rect x="1" y="1" width="838" height="288" rx="16" fill="#060913" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="1" y="1" width="838" height="258" rx="20" fill="url(#bg)" stroke="#1f2937" stroke-width="1.2"/>
+  <rect class="aura" x="1" y="1" width="838" height="258" rx="20" fill="url(#warmGlow)"/>
+  <rect class="aura" x="1" y="1" width="838" height="258" rx="20" fill="url(#coolGlow)"/>
 
-  <!-- Top Header Bar -->
-  <circle class="blink" cx="30" cy="28" r="4" fill="#22d3ee"/>
-  <text x="42" y="32" class="top-lbl">${name}</text>
-  <text x="812" y="32" text-anchor="end" class="top-lbl">${location}</text>
-  <line x1="24" y1="46" x2="816" y2="46" stroke="#1e293b" stroke-width="1"/>
+  <!-- Top Editorial Bar -->
+  <circle cx="30" cy="28" r="4" fill="url(#prismBorder)"/>
+  <text x="44" y="32" class="top">${escapeXml(name.toUpperCase())}</text>
+  <text x="812" y="32" text-anchor="end" class="top">${location}</text>
+  <line x1="24" y1="46" x2="816" y2="46" stroke="#1f2937" stroke-width="1"/>
 
-  <!-- Corner-Bracketed Pixel Mosaic Avatar -->
-  <path d="M40 76 V60 H56 M224 60 H240 V76 M40 226 V242 H56 M224 242 H240 V226" stroke="#475569" stroke-width="1.5" fill="none"/>
-  ${mosaic}
+  <!-- PFP with Chromatic Prism Frame -->
+  <rect class="sweep" x="39" y="69" width="142" height="142" rx="24" stroke="url(#prismBorder)" stroke-width="2" fill="none"/>
+  ${avatarImage}
 
-  <!-- Prompt & Matrix -->
-  <text x="286" y="72" class="prompt">~/profile $ whoami</text>
-  ${matrix}
+  <!-- Profile Details -->
+  <text x="212" y="108" class="name">${name}</text>
+  <text x="212" y="134" class="handle">@${login}  ·  JavaScript  ·  TypeScript  ·  Three.js  ·  AI</text>
+  <text x="212" y="166" class="bio">${bio}</text>
 
-  <!-- Blocky Gradient Pixel Name -->
-  ${pixelWord}
-
-  <!-- Next Drop / Active Status -->
-  <text x="286" y="218" class="drop">next_drop <tspan fill="#cbd5e1">[ ARCADE MODE LIVE ]</tspan><tspan class="blink" fill="#22d3ee"> ▮</tspan></text>
-
-  <!-- Bottom Divider & Tagline -->
-  <line x1="24" y1="248" x2="816" y2="248" stroke="#1e293b" stroke-width="1"/>
-  <text x="420" y="271" text-anchor="middle" class="tagline">JavaScript &amp; TypeScript Developer  |  AI &amp; Web Builder  |  Building, Learning &amp; Shipping</text>
+  <!-- Subtle Prism Divider Bar -->
+  <rect class="sweep" x="212" y="192" width="160" height="3" rx="1.5" fill="url(#prismBorder)"/>
+  <text x="386" y="197" class="pill" fill="#9ca3af">THREE.JS 3D EXPERIENCE  ↗</text>
 </svg>`;
 }
 
-function buildCitySvg() {
-  // Pixel-art city skyline + retro sunset + animated moving train
-  const buildings = [
-    { x: 0, w: 46, h: 86 }, { x: 48, w: 38, h: 62 }, { x: 88, w: 54, h: 108 },
-    { x: 144, w: 42, h: 74 }, { x: 188, w: 58, h: 96 }, { x: 248, w: 36, h: 58 },
-    { x: 286, w: 52, h: 112 }, { x: 340, w: 44, h: 68 }, { x: 386, w: 48, h: 88 },
-    { x: 436, w: 40, h: 64 }, { x: 478, w: 56, h: 102 }, { x: 536, w: 38, h: 72 },
-    { x: 690, w: 48, h: 98 }, { x: 740, w: 52, h: 116 }, { x: 794, w: 46, h: 82 },
-  ];
-
-  let skyline = "";
-  buildings.forEach((b, idx) => {
-    const y = 148 - b.h;
-    skyline += `<rect x="${b.x}" y="${y}" width="${b.w}" height="${b.h}" fill="#0a1024"/>`;
-    // Lit pixel windows
-    for (let wy = y + 8; wy < 126; wy += 11) {
-      for (let wx = b.x + 6; wx < b.x + b.w - 8; wx += 9) {
-        if ((wx + wy + idx) % 3 === 0) {
-          const wColor = (wx + idx) % 2 === 0 ? "#38bdf8" : "#facc15";
-          skyline += `<rect x="${wx}" y="${wy}" width="4" height="5" fill="${wColor}" opacity="0.75"/>`;
-        }
-      }
-    }
-  });
-
-  // Stars
+function buildScenerySvg() {
+  // Realistic atmospheric alpine mountain & reflective lake scenery matching PFP prism light
   let stars = "";
-  for (let i = 0; i < 28; i++) {
-    const sx = (i * 97 + 23) % 820;
-    const sy = (i * 41 + 11) % 78;
-    stars += `<rect class="twinkle" x="${sx}" y="${sy}" width="2" height="2" fill="#e2e8f0" style="animation-delay:${(i * 0.15).toFixed(2)}s"/>`;
+  for (let i = 0; i < 36; i++) {
+    const sx = (i * 89 + 31) % 820;
+    const sy = (i * 37 + 12) % 72;
+    const r = (i % 3 === 0) ? 1.3 : 0.85;
+    stars += `<circle class="star" cx="${sx}" cy="${sy}" r="${r}" fill="#e2e8f0" style="animation-delay:${(i * 0.18).toFixed(2)}s"/>`;
   }
 
-  return `<svg width="840" height="168" viewBox="0 0 840 168" fill="none" xmlns="http://www.w3.org/2000/svg">
+  let ripples = "";
+  for (let i = 0; i < 10; i++) {
+    const y = 132 + i * 5;
+    const w = 160 - i * 8;
+    const x = 420 - w / 2 + Math.sin(i) * 18;
+    ripples += `<rect class="ripple" x="${x}" y="${y}" width="${w}" height="1.5" rx="0.75" fill="url(#prismHoriz)" opacity="${(0.32 - i * 0.025).toFixed(2)}" style="animation-delay:${(i * 0.2).toFixed(2)}s"/>`;
+  }
+
+  return `<svg width="840" height="190" viewBox="0 0 840 190" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="168" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#050816"/>
-      <stop offset="65%" stop-color="#131138"/>
-      <stop offset="100%" stop-color="#1e1b4b"/>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#040509"/>
+      <stop offset="62%" stop-color="#090d18"/>
+      <stop offset="100%" stop-color="#05070e"/>
     </linearGradient>
-    <linearGradient id="sun" x1="0" y1="24" x2="0" y2="128" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#fde047"/>
-      <stop offset="55%" stop-color="#fb923c"/>
-      <stop offset="100%" stop-color="#ec4899"/>
+    <linearGradient id="prismHoriz" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ff5a1f" stop-opacity="0"/>
+      <stop offset="32%" stop-color="#ff5a1f"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="68%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
     </linearGradient>
-    <clipPath id="cardClip">
-      <rect x="1" y="1" width="838" height="166" rx="14"/>
+    <radialGradient id="warmPillar" cx="0.38" cy="0.55" r="0.32">
+      <stop offset="0%" stop-color="#ff5a1f" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#ff5a1f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coolPillar" cx="0.62" cy="0.55" r="0.32">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1020" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0b1020" stop-opacity="0.85"/>
+    </linearGradient>
+    <clipPath id="sceneClip">
+      <rect x="1" y="1" width="838" height="188" rx="18"/>
     </clipPath>
     <style>
-      .city-title { font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f8fafc; letter-spacing: 1.4px; }
-      .city-sub { font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #fb923c; letter-spacing: 1px; }
-      @keyframes trainMove { 0% { transform: translateX(-220px); } 100% { transform: translateX(920px); } }
-      @keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.95; } }
-      .train { animation: trainMove 7.5s linear infinite; }
-      .twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+      .lbl { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #e2e8f0; letter-spacing: 1.4px; }
+      .sub { font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #93c5fd; letter-spacing: 0.8px; }
+      @keyframes starTwinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.9; } }
+      @keyframes mistDrift { 0%, 100% { transform: translateX(-14px); } 50% { transform: translateX(14px); } }
+      @keyframes rippleFade { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.45; } }
+      .star { animation: starTwinkle 3.5s ease-in-out infinite; }
+      .mist { animation: mistDrift 10s ease-in-out infinite; }
+      .ripple { animation: rippleFade 4s ease-in-out infinite; }
     </style>
   </defs>
 
-  <g clip-path="url(#cardClip)">
-    <rect x="1" y="1" width="838" height="166" fill="url(#sky)"/>
+  <g clip-path="url(#sceneClip)">
+    <rect x="1" y="1" width="838" height="188" fill="url(#nightSky)"/>
     ${stars}
 
-    <!-- Retro Pixel Sunset -->
-    <circle cx="620" cy="96" r="56" fill="url(#sun)"/>
-    <rect x="556" y="88" width="128" height="4" fill="#131138"/>
-    <rect x="556" y="99" width="128" height="5" fill="#131138"/>
-    <rect x="556" y="111" width="128" height="6" fill="#131138"/>
-    <rect x="556" y="124" width="128" height="8" fill="#131138"/>
+    <!-- Chromatic Prism Horizon Glow -->
+    <rect x="0" y="0" width="840" height="190" fill="url(#warmPillar)"/>
+    <rect x="0" y="0" width="840" height="190" fill="url(#coolPillar)"/>
 
-    <!-- City Skyline -->
-    ${skyline}
+    <!-- Distant Atmospheric Mountain Ridge -->
+    <path d="M0 124 L95 78 L180 105 L290 62 L390 98 L475 56 L580 96 L685 68 L770 102 L840 76 L840 128 L0 128 Z" fill="#0b0f1b"/>
+    <!-- Midground Mountain Silhouette -->
+    <path d="M0 128 L65 102 L150 118 L240 88 L345 120 L430 92 L525 118 L630 86 L740 116 L840 94 L840 128 L0 128 Z" fill="#070a12"/>
 
-    <!-- Elevated Rail Track -->
-    <rect x="0" y="132" width="840" height="8" fill="#0f172a"/>
-    <rect x="0" y="131" width="840" height="2" fill="#334155"/>
-    <rect x="0" y="140" width="840" height="28" fill="#060913"/>
+    <!-- Horizon Mist -->
+    <rect class="mist" x="-20" y="98" width="880" height="30" fill="url(#mist)"/>
 
-    <!-- Animated Neon Train -->
-    <g class="train">
-      <rect x="0" y="117" width="64" height="14" rx="3" fill="#1e293b" stroke="#22d3ee" stroke-width="1"/>
-      <rect x="68" y="117" width="64" height="14" rx="3" fill="#1e293b" stroke="#22d3ee" stroke-width="1"/>
-      <rect x="136" y="117" width="64" height="14" rx="3" fill="#1e293b" stroke="#22d3ee" stroke-width="1"/>
-      <!-- Train Windows -->
-      <rect x="8" y="121" width="10" height="5" fill="#38bdf8"/>
-      <rect x="24" y="121" width="10" height="5" fill="#38bdf8"/>
-      <rect x="40" y="121" width="14" height="5" fill="#fde047"/>
-      <rect x="76" y="121" width="10" height="5" fill="#38bdf8"/>
-      <rect x="92" y="121" width="10" height="5" fill="#38bdf8"/>
-      <rect x="108" y="121" width="14" height="5" fill="#38bdf8"/>
-      <rect x="144" y="121" width="10" height="5" fill="#38bdf8"/>
-      <rect x="160" y="121" width="10" height="5" fill="#38bdf8"/>
-      <rect x="176" y="121" width="16" height="5" fill="#f472b6"/>
-    </g>
+    <!-- Reflective Alpine Lake -->
+    <rect x="0" y="128" width="840" height="62" fill="#04060c"/>
+    <line x1="0" y1="128" x2="840" y2="128" stroke="url(#prismHoriz)" stroke-width="1.2" opacity="0.7"/>
+    ${ripples}
 
-    <!-- Overlay Labels -->
-    <text x="24" y="30" class="city-title">IST / NIGHT SHIFT</text>
-    <text x="24" y="48" class="city-sub">LAUNCH INTERACTIVE ARCADE ↗</text>
+    <!-- Minimal Overlay Label -->
+    <text x="26" y="30" class="lbl">ATMOSPHERIC 3D SCENERY  ·  THREE.JS</text>
+    <text x="814" y="30" text-anchor="end" class="sub">ENTER LIVE SCENE  ↗</text>
   </g>
-  <rect x="1" y="1" width="838" height="166" rx="14" stroke="#1e293b" stroke-width="1.5" fill="none"/>
+  <rect x="1" y="1" width="838" height="188" rx="18" stroke="#1f2937" stroke-width="1.2" fill="none"/>
 </svg>`;
 }
 
@@ -269,164 +213,108 @@ function buildAboutSvg(repos) {
   const rows = [
     {
       hash: "HEAD",
-      tag: "ship",
-      color: "#22d3ee",
-      msg: curated[0] ? `${curated[0].name} — ${(curated[0].description || "Interactive web build").slice(0, 52)}` : "Shipping interactive web apps & tools",
+      tag: "3d-web",
+      color: "#ff5a1f",
+      msg: curated[0] ? `${curated[0].name} — ${(curated[0].description || "Interactive 3D & WebGL portfolio").slice(0, 52)}` : "Three.js real-time atmospheric 3D web experiences",
     },
     {
       hash: "a7f3c1",
       tag: "ai",
-      color: "#a855f7",
-      msg: curated[1] ? `${curated[1].name} — ${(curated[1].description || "AI & TypeScript prototype").slice(0, 52)}` : "Building AI-powered user experiences",
+      color: "#f59e0b",
+      msg: curated[1] ? `${curated[1].name} — ${(curated[1].description || "AI-powered companion & prototype").slice(0, 52)}` : "AI-powered applications & intelligent assistants",
     },
     {
       hash: "9b4e20",
       tag: "ts",
-      color: "#f472b6",
-      msg: curated[2] ? `${curated[2].name} — ${(curated[2].description || "TypeScript & modern frontend").slice(0, 52)}` : "Crafting clean TypeScript architectures",
+      color: "#60a5fa",
+      msg: curated[2] ? `${curated[2].name} — ${(curated[2].description || "TypeScript & modern web architecture").slice(0, 52)}` : "TypeScript & full-stack web engineering",
     },
     {
       hash: "4d18e9",
-      tag: "web",
-      color: "#facc15",
-      msg: curated[3] ? `${curated[3].name} — ${(curated[3].description || "Full-stack JavaScript project").slice(0, 52)}` : "Exploring HTML5 Canvas, animations & UI",
-    },
-    {
-      hash: "root",
-      tag: "study",
-      color: "#34d399",
-      msg: "Building in public with JavaScript, TypeScript, Node.js & GitHub Actions",
+      tag: "js",
+      color: "#38bdf8",
+      msg: curated[3] ? `${curated[3].name} — ${(curated[3].description || "Modern JavaScript application").slice(0, 52)}` : "Interactive UI & Node.js automation",
     },
   ];
 
   const rowSvg = rows
     .map((r, i) => {
-      const y = 78 + i * 44;
-      const delay = (i * 0.25).toFixed(2);
+      const y = 76 + i * 44;
       return `
-  <rect x="44" y="${y - 16}" width="772" height="34" rx="8" fill="#090e1c" stroke="#1e293b" stroke-width="1"/>
-  <rect class="node-pulse" x="25" y="${y - 5}" width="10" height="10" rx="2" fill="#060913" stroke="${r.color}" stroke-width="2" style="animation-delay:${delay}s"/>
+  <rect x="44" y="${y - 16}" width="772" height="34" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <circle cx="30" cy="${y + 1}" r="4.5" fill="#05060a" stroke="${r.color}" stroke-width="2"/>
   <text x="58" y="${y + 5}" class="hash" fill="${r.color}">${r.hash}</text>
-  <rect x="122" y="${y - 9}" width="54" height="20" rx="5" fill="#0f172a" stroke="${r.color}" stroke-width="0.8"/>
-  <text x="149" y="${y + 4}" text-anchor="middle" class="tag" fill="${r.color}">${r.tag}</text>
-  <text x="192" y="${y + 5}" class="msg">${escapeXml(r.msg)}</text>
+  <rect x="122" y="${y - 9}" width="58" height="20" rx="6" fill="#0f172a" stroke="${r.color}" stroke-width="0.8"/>
+  <text x="151" y="${y + 4}" text-anchor="middle" class="tag" fill="${r.color}">${r.tag}</text>
+  <text x="196" y="${y + 5}" class="msg">${escapeXml(r.msg)}</text>
   <text x="798" y="${y + 5}" text-anchor="end" class="arrow" fill="${r.color}">↗</text>`;
     })
     .join("");
 
-  return `<svg width="840" height="304" viewBox="0 0 840 304" fill="none" xmlns="http://www.w3.org/2000/svg">
+  return `<svg width="840" height="260" viewBox="0 0 840 260" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <style>
-      .sec { font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f8fafc; }
-      .sec-dim { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #64748b; }
+      .sec { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f8fafc; }
+      .sec-dim { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #6b7280; }
       .hash { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
-      .tag { font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .tag { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
       .msg { font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #e2e8f0; }
-      .arrow { font: 700 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
-      @keyframes nodePulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
-      .node-pulse { animation: nodePulse 2s ease-in-out infinite; }
+      .arrow { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
     </style>
   </defs>
 
-  <rect x="1" y="1" width="838" height="302" rx="16" fill="#060913" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="1" y="1" width="838" height="258" rx="18" fill="#05060a" stroke="#1f2937" stroke-width="1.2"/>
+  <circle cx="28" cy="26" r="4" fill="#ff5a1f"/>
+  <text x="40" y="30" class="sec">projects <tspan class="sec-dim">— git log --graph</tspan></text>
+  <text x="816" y="30" text-anchor="end" class="sec-dim">01</text>
+  <line x1="24" y1="44" x2="816" y2="44" stroke="#1f2937" stroke-width="1"/>
 
-  <!-- Section Header -->
-  <rect x="24" y="21" width="8" height="8" rx="1.5" fill="#22d3ee"/>
-  <text x="40" y="29" class="sec">about <tspan class="sec-dim">— git log --graph</tspan></text>
-  <text x="816" y="29" text-anchor="end" class="sec-dim">↗  /  01</text>
-  <line x1="24" y1="44" x2="816" y2="44" stroke="#1e293b" stroke-width="1"/>
-
-  <!-- Vertical Git Branch Line -->
-  <line x1="30" y1="74" x2="30" y2="260" stroke="#334155" stroke-width="2"/>
+  <line x1="30" y1="74" x2="30" y2="212" stroke="#374151" stroke-width="1.5"/>
   ${rowSvg}
 </svg>`;
 }
 
 function buildStackSvg() {
   const categories = [
-    {
-      label: "Programming",
-      color: "#22d3ee",
-      items: [
-        { name: "JavaScript", badge: "JS", bg: "#facc15", fg: "#090d16" },
-        { name: "TypeScript", badge: "TS", bg: "#3178c6", fg: "#ffffff" },
-        { name: "Python", badge: "PY", bg: "#3572A5", fg: "#ffffff" },
-      ],
-    },
-    {
-      label: "Web dev",
-      color: "#a855f7",
-      items: [
-        { name: "HTML5", badge: "H5", bg: "#e34c26", fg: "#ffffff" },
-        { name: "CSS3", badge: "C3", bg: "#264de4", fg: "#ffffff" },
-        { name: "Node.js", badge: "ND", bg: "#3c873a", fg: "#ffffff" },
-        { name: "React", badge: "RX", bg: "#22d3ee", fg: "#090d16" },
-      ],
-    },
-    {
-      label: "Dev tools",
-      color: "#f472b6",
-      items: [
-        { name: "Git", badge: "GT", bg: "#f05032", fg: "#ffffff" },
-        { name: "GitHub", badge: "GH", bg: "#e2e8f0", fg: "#090d16" },
-        { name: "VS Code", badge: "VS", bg: "#007acc", fg: "#ffffff" },
-        { name: "Actions", badge: "CI", bg: "#818cf8", fg: "#ffffff" },
-      ],
-    },
-    {
-      label: "AI & APIs",
-      color: "#facc15",
-      items: [
-        { name: "Agentic AI", badge: "AI", bg: "#c084fc", fg: "#090d16" },
-        { name: "Prompting", badge: ">_", bg: "#22d3ee", fg: "#090d16" },
-        { name: "REST APIs", badge: "{}", bg: "#34d399", fg: "#090d16" },
-        { name: "Canvas 2D", badge: "2D", bg: "#fb923c", fg: "#090d16" },
-      ],
-    },
+    { label: "Languages", color: "#ff5a1f", items: ["JavaScript", "TypeScript", "Python", "HTML / CSS"] },
+    { label: "3D & Web", color: "#3b82f6", items: ["Three.js", "WebGL", "Node.js", "React / Next.js"] },
+    { label: "AI & Tools", color: "#38bdf8", items: ["Agentic AI", "REST APIs", "Git & GitHub", "GitHub Actions"] },
   ];
 
   const rows = categories
     .map((cat, rIdx) => {
-      const y = 72 + rIdx * 54;
+      const y = 70 + rIdx * 50;
       const cards = cat.items
         .map((item, cIdx) => {
           const x = 148 + cIdx * 168;
-          const delay = ((rIdx + cIdx) * 0.2).toFixed(2);
           return `
-  <rect x="${x}" y="${y}" width="156" height="40" rx="8" fill="#090e1c" stroke="#1e293b" stroke-width="1"/>
-  <rect x="${x + 10}" y="${y + 9}" width="22" height="22" rx="5" fill="${item.bg}"/>
-  <text x="${x + 21}" y="${y + 24}" text-anchor="middle" class="badge-txt" fill="${item.fg}">${item.badge}</text>
-  <text x="${x + 42}" y="${y + 24}" class="item-txt">${item.name}</text>
-  <rect class="dot-blink" x="${x + 143}" y="${y + 7}" width="5" height="5" rx="1" fill="${cat.color}" style="animation-delay:${delay}s"/>`;
+  <rect x="${x}" y="${y}" width="156" height="36" rx="10" fill="#090c14" stroke="#1f2937" stroke-width="1"/>
+  <circle cx="${x + 16}" cy="${y + 18}" r="3.5" fill="${cat.color}"/>
+  <text x="${x + 28}" y="${y + 22}" class="item">${item}</text>`;
         })
         .join("");
 
       return `
-  <text x="24" y="${y + 24}" class="cat-lbl" fill="${cat.color}">${cat.label}</text>
+  <text x="24" y="${y + 22}" class="cat" fill="${cat.color}">${cat.label}</text>
   ${cards}`;
     })
     .join("");
 
-  return `<svg width="840" height="302" viewBox="0 0 840 302" fill="none" xmlns="http://www.w3.org/2000/svg">
+  return `<svg width="840" height="230" viewBox="0 0 840 230" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <style>
-      .sec { font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f8fafc; }
-      .sec-dim { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #64748b; }
-      .cat-lbl { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
-      .badge-txt { font: 800 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
-      .item-txt { font: 500 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #e2e8f0; }
-      @keyframes dotBlink { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
-      .dot-blink { animation: dotBlink 2.2s ease-in-out infinite; }
+      .sec { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f8fafc; }
+      .sec-dim { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #6b7280; }
+      .cat { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .item { font: 500 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #e2e8f0; }
     </style>
   </defs>
 
-  <rect x="1" y="1" width="838" height="300" rx="16" fill="#060913" stroke="#1e293b" stroke-width="1.5"/>
-
-  <!-- Section Header -->
-  <rect x="24" y="21" width="8" height="8" rx="1.5" fill="#a855f7"/>
-  <text x="40" y="29" class="sec">stack <tspan class="sec-dim">— ls ~/stack</tspan></text>
-  <text x="816" y="29" text-anchor="end" class="sec-dim">↗  /  02</text>
-  <line x1="24" y1="44" x2="816" y2="44" stroke="#1e293b" stroke-width="1"/>
+  <rect x="1" y="1" width="838" height="228" rx="18" fill="#05060a" stroke="#1f2937" stroke-width="1.2"/>
+  <circle cx="28" cy="26" r="4" fill="#3b82f6"/>
+  <text x="40" y="30" class="sec">stack <tspan class="sec-dim">— ls ~/stack</tspan></text>
+  <text x="816" y="30" text-anchor="end" class="sec-dim">02</text>
+  <line x1="24" y1="44" x2="816" y2="44" stroke="#1f2937" stroke-width="1"/>
 
   ${rows}
 </svg>`;
@@ -439,6 +327,8 @@ async function main() {
     ghFetch(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=updated`),
   ]);
 
+  const avatarDataUri = await fetchAvatarDataUri(user.avatar_url);
+
   const nonForks = repos.filter(
     (r) => !r.fork && r.name.toLowerCase() !== USERNAME.toLowerCase()
   );
@@ -448,13 +338,13 @@ async function main() {
 
   await fs.mkdir(OUT_DIR, { recursive: true });
   await Promise.all([
-    fs.writeFile(path.join(OUT_DIR, "bento-hero.svg"), buildHeroSvg(user)),
-    fs.writeFile(path.join(OUT_DIR, "bento-city.svg"), buildCitySvg()),
+    fs.writeFile(path.join(OUT_DIR, "bento-hero.svg"), buildHeroSvg(user, avatarDataUri)),
+    fs.writeFile(path.join(OUT_DIR, "bento-scenery.svg"), buildScenerySvg()),
     fs.writeFile(path.join(OUT_DIR, "bento-about.svg"), buildAboutSvg(featured)),
     fs.writeFile(path.join(OUT_DIR, "bento-stack.svg"), buildStackSvg()),
   ]);
 
-  console.log(`Generated 4 pixel-art animated SVGs in ${OUT_DIR}`);
+  console.log(`Generated 4 PFP-matched atmospheric SVGs in ${OUT_DIR}`);
 }
 
 main().catch((err) => {

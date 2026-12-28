@@ -1,22 +1,22 @@
 <div align="center">
 
-<!-- Pixel-Art Hero Banner (Auto-updated via Node.js + GitHub Actions) -->
+<!-- PFP-Matched Atmospheric Hero -->
 <a href="https://aishik-1.github.io">
-  <img src="./assets/bento-hero.svg" alt="Aishik Roy Pixel Hero" width="100%" />
+  <img src="./assets/bento-hero.svg" alt="Aishik Roy" width="100%" />
 </a>
 
 <br />
 
-<!-- Animated Night Shift City & Moving Train Banner -->
+<!-- Atmospheric Twilight Scenery (Links to live Three.js 3D Experience) -->
 <a href="https://aishik-1.github.io">
-  <img src="./assets/bento-city.svg" alt="IST Night Shift — Launch Interactive Arcade" width="100%" />
+  <img src="./assets/bento-scenery.svg" alt="Atmospheric 3D Scenery — Three.js" width="100%" />
 </a>
 
 <br />
 
-<!-- About: git log --graph -->
+<!-- Projects: git log --graph -->
 <a href="https://github.com/aishik-1?tab=repositories">
-  <img src="./assets/bento-about.svg" alt="About — git log --graph" width="100%" />
+  <img src="./assets/bento-about.svg" alt="Projects — git log --graph" width="100%" />
 </a>
 
 <br />
