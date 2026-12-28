@@ -7,6 +7,13 @@
 
 <br />
 
+<!-- Exact Animated GIF from Pinterest -->
+<a href="https://aishik-1.github.io">
+  <img src="./assets/creation-hands.gif" alt="Creation of Adam ASCII Matrix" width="100%" />
+</a>
+
+<br />
+
 <!-- Atmospheric Twilight Scenery (Links to live Three.js 3D Experience) -->
 <a href="https://aishik-1.github.io">
   <img src="./assets/bento-scenery.svg" alt="Atmospheric 3D Scenery — Three.js" width="100%" />
