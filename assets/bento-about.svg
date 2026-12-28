@@ -1,0 +1,61 @@
+<svg width="840" height="304" viewBox="0 0 840 304" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .sec { font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f8fafc; }
+      .sec-dim { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #64748b; }
+      .hash { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .tag { font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .msg { font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #e2e8f0; }
+      .arrow { font: 700 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      @keyframes nodePulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+      .node-pulse { animation: nodePulse 2s ease-in-out infinite; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="838" height="302" rx="16" fill="#060913" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Section Header -->
+  <rect x="24" y="21" width="8" height="8" rx="1.5" fill="#22d3ee"/>
+  <text x="40" y="29" class="sec">about <tspan class="sec-dim">— git log --graph</tspan></text>
+  <text x="816" y="29" text-anchor="end" class="sec-dim">↗  /  01</text>
+  <line x1="24" y1="44" x2="816" y2="44" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Vertical Git Branch Line -->
+  <line x1="30" y1="74" x2="30" y2="260" stroke="#334155" stroke-width="2"/>
+  
+  <rect x="44" y="62" width="772" height="34" rx="8" fill="#090e1c" stroke="#1e293b" stroke-width="1"/>
+  <rect class="node-pulse" x="25" y="73" width="10" height="10" rx="2" fill="#060913" stroke="#22d3ee" stroke-width="2" style="animation-delay:0.00s"/>
+  <text x="58" y="83" class="hash" fill="#22d3ee">HEAD</text>
+  <rect x="122" y="69" width="54" height="20" rx="5" fill="#0f172a" stroke="#22d3ee" stroke-width="0.8"/>
+  <text x="149" y="82" text-anchor="middle" class="tag" fill="#22d3ee">ship</text>
+  <text x="192" y="83" class="msg">aishik-1.github.io — Interactive Bento Grid GitHub Portfolio</text>
+  <text x="798" y="83" text-anchor="end" class="arrow" fill="#22d3ee">↗</text>
+  <rect x="44" y="106" width="772" height="34" rx="8" fill="#090e1c" stroke="#1e293b" stroke-width="1"/>
+  <rect class="node-pulse" x="25" y="117" width="10" height="10" rx="2" fill="#060913" stroke="#a855f7" stroke-width="2" style="animation-delay:0.25s"/>
+  <text x="58" y="127" class="hash" fill="#a855f7">a7f3c1</text>
+  <rect x="122" y="113" width="54" height="20" rx="5" fill="#0f172a" stroke="#a855f7" stroke-width="0.8"/>
+  <text x="149" y="126" text-anchor="middle" class="tag" fill="#a855f7">ai</text>
+  <text x="192" y="127" class="msg">Tech-Club — AI &amp; TypeScript prototype</text>
+  <text x="798" y="127" text-anchor="end" class="arrow" fill="#a855f7">↗</text>
+  <rect x="44" y="150" width="772" height="34" rx="8" fill="#090e1c" stroke="#1e293b" stroke-width="1"/>
+  <rect class="node-pulse" x="25" y="161" width="10" height="10" rx="2" fill="#060913" stroke="#f472b6" stroke-width="2" style="animation-delay:0.50s"/>
+  <text x="58" y="171" class="hash" fill="#f472b6">9b4e20</text>
+  <rect x="122" y="157" width="54" height="20" rx="5" fill="#0f172a" stroke="#f472b6" stroke-width="0.8"/>
+  <text x="149" y="170" text-anchor="middle" class="tag" fill="#f472b6">ts</text>
+  <text x="192" y="171" class="msg">Garden — Flowers</text>
+  <text x="798" y="171" text-anchor="end" class="arrow" fill="#f472b6">↗</text>
+  <rect x="44" y="194" width="772" height="34" rx="8" fill="#090e1c" stroke="#1e293b" stroke-width="1"/>
+  <rect class="node-pulse" x="25" y="205" width="10" height="10" rx="2" fill="#060913" stroke="#facc15" stroke-width="2" style="animation-delay:0.75s"/>
+  <text x="58" y="215" class="hash" fill="#facc15">4d18e9</text>
+  <rect x="122" y="201" width="54" height="20" rx="5" fill="#0f172a" stroke="#facc15" stroke-width="0.8"/>
+  <text x="149" y="214" text-anchor="middle" class="tag" fill="#facc15">web</text>
+  <text x="192" y="215" class="msg">My-Portfolio-Aishik-Roy- — Personal portfolio website of Aishik Roy</text>
+  <text x="798" y="215" text-anchor="end" class="arrow" fill="#facc15">↗</text>
+  <rect x="44" y="238" width="772" height="34" rx="8" fill="#090e1c" stroke="#1e293b" stroke-width="1"/>
+  <rect class="node-pulse" x="25" y="249" width="10" height="10" rx="2" fill="#060913" stroke="#34d399" stroke-width="2" style="animation-delay:1.00s"/>
+  <text x="58" y="259" class="hash" fill="#34d399">root</text>
+  <rect x="122" y="245" width="54" height="20" rx="5" fill="#0f172a" stroke="#34d399" stroke-width="0.8"/>
+  <text x="149" y="258" text-anchor="middle" class="tag" fill="#34d399">study</text>
+  <text x="192" y="259" class="msg">Building in public with JavaScript, TypeScript, Node.js &amp; GitHub Actions</text>
+  <text x="798" y="259" text-anchor="end" class="arrow" fill="#34d399">↗</text>
+</svg>

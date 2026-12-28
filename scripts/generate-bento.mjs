@@ -1,30 +1,28 @@
 #!/usr/bin/env node
 /**
- * Generates always-animated Cyber-Arcade / RPG Game HUD Bento SVG cards
- * for a GitHub Profile README (zero external dependencies, Node 18+).
+ * Generates pixel-art + terminal-inspired, always-animated Bento SVGs
+ * for GitHub Profile README (zero external dependencies, Node 18+).
  *
  * Usage:
- *   GITHUB_USERNAME=your-username node scripts/generate-bento.mjs
+ *   GITHUB_USERNAME=aishik-1 node scripts/generate-bento.mjs
  */
 
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const USERNAME = process.env.GITHUB_USERNAME || process.env.GITHUB_REPOSITORY_OWNER || "octocat";
+const USERNAME = process.env.GITHUB_USERNAME || process.env.GITHUB_REPOSITORY_OWNER || "aishik-1";
 const TOKEN = process.env.GITHUB_TOKEN || "";
 const OUT_DIR = path.resolve("assets");
 
 const headers = {
   Accept: "application/vnd.github+json",
-  "User-Agent": "bento-arcade-generator",
+  "User-Agent": "pixel-profile-generator",
   ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}),
 };
 
 async function ghFetch(url) {
   const res = await fetch(url, { headers });
-  if (!res.ok) {
-    throw new Error(`GitHub API error ${res.status} for ${url}`);
-  }
+  if (!res.ok) throw new Error(`GitHub API error ${res.status} for ${url}`);
   return res.json();
 }
 
@@ -37,257 +35,400 @@ function escapeXml(str = "") {
     .replace(/'/g, "&apos;");
 }
 
-function formatNumber(n) {
-  if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k`;
-  return String(n);
-}
-
-const LANG_COLORS = {
-  JavaScript: "#f1e05a",
-  TypeScript: "#3178c6",
-  Python: "#3572A5",
-  HTML: "#e34c26",
-  CSS: "#563d7c",
-  Rust: "#dea584",
-  Go: "#00ADD8",
-  Java: "#b07219",
-  "C++": "#f34b7d",
-  C: "#555555",
-  Shell: "#89e051",
-  Vue: "#41b883",
-  Svelte: "#ff3e00",
+// 5x7 Pixel-Art Bitmap Font for blocky gradient letters
+const PIXEL_FONT = {
+  A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+  I: ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
+  S: ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+  H: ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
+  K: ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+  ".": ["00000", "00000", "00000", "00000", "00000", "01100", "01100"],
 };
 
-function computeLevel(user, totalStars, totalForks) {
-  const xp = user.public_repos * 25 + totalStars * 40 + user.followers * 30 + totalForks * 20;
-  const level = Math.max(1, Math.floor(Math.sqrt(xp / 25)) + 1);
-  const nextXp = Math.pow(level, 2) * 25;
-  const prevXp = Math.pow(level - 1, 2) * 25;
-  const progress = Math.min(100, Math.max(12, Math.round(((xp - prevXp) / Math.max(1, nextXp - prevXp)) * 100)));
-  return { level, xp, progress };
+function renderPixelWord(word, startX, startY, cell = 11, gap = 3) {
+  const palette = ["#22d3ee", "#38bdf8", "#818cf8", "#a855f7", "#d946ef", "#f472b6"];
+  let rects = "";
+  let cursorX = startX;
+
+  for (let chIdx = 0; chIdx < word.length; chIdx++) {
+    const ch = word[chIdx].toUpperCase();
+    const grid = PIXEL_FONT[ch];
+    if (!grid) {
+      cursorX += cell * 3;
+      continue;
+    }
+    for (let r = 0; r < grid.length; r++) {
+      for (let c = 0; c < grid[r].length; c++) {
+        if (grid[r][c] === "1") {
+          const x = cursorX + c * (cell + gap);
+          const y = startY + r * (cell + gap);
+          const colorIdx = Math.min(palette.length - 1, Math.floor(((x - startX) / 420) * palette.length));
+          const color = palette[Math.max(0, colorIdx)];
+          const delay = ((r + c + chIdx) * 0.08).toFixed(2);
+          rects += `<rect class="px" x="${x}" y="${y}" width="${cell}" height="${cell}" rx="2" fill="${color}" style="animation-delay:${delay}s"/>`;
+        }
+      }
+    }
+    cursorX += grid[0].length * (cell + gap) + cell * 1.1;
+  }
+  return rects;
 }
 
-function buildHeroSvg(user, rpg) {
-  const name = escapeXml(user.name || user.login);
-  const login = escapeXml(user.login);
-  const bio = escapeXml(
-    (user.bio || "Crafting interactive web experiences, games & tools with JavaScript.").slice(0, 82)
-  );
-  const xpBarWidth = Math.round((rpg.progress / 100) * 250);
+function renderPixelMosaicAvatar(startX, startY) {
+  // Deterministic 14x14 cyber-mosaic portrait pattern inside circular mask
+  const colors = ["#0f172a", "#1e1b4b", "#312e81", "#22d3ee", "#818cf8", "#c084fc", "#f472b6", "#fb923c"];
+  let cells = "";
+  const size = 11;
+  const step = 12;
+  const cx = 6.5;
+  const cy = 6.5;
 
-  return `<svg width="840" height="220" viewBox="0 0 840 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+  for (let r = 0; r < 14; r++) {
+    for (let c = 0; c < 14; c++) {
+      const dist = Math.hypot(c - cx, r - cy);
+      if (dist > 6.7) continue;
+      // Mirror horizontally for cool cyber-sprite symmetry
+      const mc = c < 7 ? c : 13 - c;
+      const hash = (r * 7 + mc * 13 + r * mc) % colors.length;
+      const fill = colors[hash];
+      const x = startX + c * step;
+      const y = startY + r * step;
+      const delay = ((r + mc) * 0.12).toFixed(2);
+      cells += `<rect class="mosaic" x="${x}" y="${y}" width="${size}" height="${size}" rx="2" fill="${fill}" style="animation-delay:${delay}s"/>`;
+    }
+  }
+  return cells;
+}
+
+function buildHeroSvg(user) {
+  const name = escapeXml((user.name || user.login).toUpperCase()).slice(0, 24);
+  const location = escapeXml((user.location || "INDIA / IST").toUpperCase()).slice(0, 22);
+  const pixelWord = renderPixelWord("AISHIK.", 286, 86, 10, 2);
+  const mosaic = renderPixelMosaicAvatar(56, 70);
+
+  // Decorative top-right pixel matrix
+  let matrix = "";
+  const mColors = ["#22d3ee", "#38bdf8", "#818cf8", "#a855f7", "#f472b6"];
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 14; c++) {
+      if ((r + c) % 2 === 0 || (r * c) % 3 === 1) {
+        const col = mColors[(r + c) % mColors.length];
+        matrix += `<rect class="px" x="${650 + c * 11}" y="${58 + r * 11}" width="7" height="7" rx="1.5" fill="${col}" opacity="0.7" style="animation-delay:${(c * 0.1).toFixed(2)}s"/>`;
+      }
+    }
+  }
+
+  return `<svg width="840" height="290" viewBox="0 0 840 290" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="840" y2="220" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#070b14"/>
-      <stop offset="50%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#090d1a"/>
-    </linearGradient>
-    <linearGradient id="neonGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#22d3ee"/>
-      <stop offset="50%" stop-color="#a855f7"/>
-      <stop offset="100%" stop-color="#ec4899"/>
-    </linearGradient>
-    <pattern id="scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
-      <rect width="4" height="2" fill="#000000" fill-opacity="0.18"/>
-    </pattern>
     <style>
-      .title { font: 800 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f8fafc; letter-spacing: -0.5px; }
-      .handle { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #22d3ee; }
-      .bio { font: 400 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #cbd5e1; }
-      .hud { font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #e2e8f0; letter-spacing: 0.8px; }
+      .top-lbl { font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94a3b8; letter-spacing: 1.2px; }
+      .prompt { font: 500 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94a3b8; }
+      .drop { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #38bdf8; }
+      .tagline { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #cbd5e1; letter-spacing: 0.4px; }
       @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.25; } }
-      @keyframes floatShip { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-9px); } }
-      @keyframes pulseGlow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
-      @keyframes starDrift1 { 0% { transform: translateX(0px); opacity: 0.2; } 50% { opacity: 0.9; } 100% { transform: translateX(-60px); opacity: 0.2; } }
-      @keyframes starDrift2 { 0% { transform: translateX(0px); opacity: 0.8; } 100% { transform: translateX(-90px); opacity: 0.1; } }
-      @keyframes xpPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35); } }
-      .blink { animation: blink 1.4s infinite; }
-      .ship { animation: floatShip 2.8s ease-in-out infinite; }
-      .border-glow { animation: pulseGlow 3s ease-in-out infinite; }
-      .star1 { animation: starDrift1 4s linear infinite; }
-      .star2 { animation: starDrift2 3s linear infinite; }
-      .xp-fill { animation: xpPulse 2s ease-in-out infinite; }
+      @keyframes pxPulse { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; filter: brightness(1.25); } }
+      @keyframes mosaicGlow { 0%, 100% { opacity: 0.78; } 50% { opacity: 1; } }
+      .blink { animation: blink 1.3s infinite; }
+      .px { animation: pxPulse 2.6s ease-in-out infinite; }
+      .mosaic { animation: mosaicGlow 3s ease-in-out infinite; }
     </style>
   </defs>
 
-  <!-- Base & Animated Neon Border -->
-  <rect x="2" y="2" width="836" height="216" rx="20" fill="url(#bgGrad)"/>
-  <rect class="border-glow" x="2" y="2" width="836" height="216" rx="20" stroke="url(#neonGrad)" stroke-width="2" fill="none"/>
+  <rect x="1" y="1" width="838" height="288" rx="16" fill="#060913" stroke="#1e293b" stroke-width="1.5"/>
 
-  <!-- Animated Starfield Particles -->
-  <g fill="#38bdf8">
-    <circle class="star1" cx="620" cy="40" r="2"/>
-    <circle class="star2" cx="760" cy="70" r="1.5" fill="#c084fc"/>
-    <circle class="star1" cx="690" cy="175" r="2" fill="#f472b6"/>
-    <circle class="star2" cx="800" cy="145" r="1.8"/>
-    <circle class="star1" cx="560" cy="190" r="1.5" fill="#34d399"/>
-  </g>
+  <!-- Top Header Bar -->
+  <circle class="blink" cx="30" cy="28" r="4" fill="#22d3ee"/>
+  <text x="42" y="32" class="top-lbl">${name}</text>
+  <text x="812" y="32" text-anchor="end" class="top-lbl">${location}</text>
+  <line x1="24" y1="46" x2="816" y2="46" stroke="#1e293b" stroke-width="1"/>
 
-  <!-- Top Arcade HUD Bar -->
-  <rect x="28" y="22" width="166" height="28" rx="8" fill="#0f172a" stroke="#22d3ee" stroke-width="1"/>
-  <circle class="blink" cx="44" cy="36" r="4.5" fill="#22c55e"/>
-  <text x="56" y="40" class="hud">PLAYER 1 READY</text>
+  <!-- Corner-Bracketed Pixel Mosaic Avatar -->
+  <path d="M40 76 V60 H56 M224 60 H240 V76 M40 226 V242 H56 M224 242 H240 V226" stroke="#475569" stroke-width="1.5" fill="none"/>
+  ${mosaic}
 
-  <rect x="206" y="22" width="108" height="28" rx="8" fill="#0f172a" stroke="#a855f7" stroke-width="1"/>
-  <text x="220" y="40" class="hud" fill="#e9d5ff">LVL ${rpg.level} MAGE</text>
+  <!-- Prompt & Matrix -->
+  <text x="286" y="72" class="prompt">~/profile $ whoami</text>
+  ${matrix}
 
-  <!-- Player Info -->
-  <text x="28" y="92" class="title">${name}</text>
-  <text x="28" y="116" class="handle">&gt; @${login} // JS · TS · GAME-DEV · WEB</text>
-  <text x="28" y="144" class="bio">${bio}</text>
+  <!-- Blocky Gradient Pixel Name -->
+  ${pixelWord}
 
-  <!-- Animated XP Bar -->
-  <text x="28" y="176" class="hud" fill="#94a3b8">XP ${formatNumber(rpg.xp)}</text>
-  <rect x="98" y="166" width="250" height="12" rx="6" fill="#020617" stroke="#334155" stroke-width="1"/>
-  <rect class="xp-fill" x="98" y="166" width="${xpBarWidth}" height="12" rx="6" fill="url(#neonGrad)"/>
-  <text x="358" y="176" class="hud" fill="#22d3ee">${rpg.progress}% TO LVL ${rpg.level + 1}</text>
+  <!-- Next Drop / Active Status -->
+  <text x="286" y="218" class="drop">next_drop <tspan fill="#cbd5e1">[ ARCADE MODE LIVE ]</tspan><tspan class="blink" fill="#22d3ee"> ▮</tspan></text>
 
-  <!-- Floating Pixel Spaceship / Arcade Sprite -->
-  <g class="ship" transform="translate(685, 52)">
-    <!-- Thruster Flame -->
-    <rect class="blink" x="34" y="88" width="12" height="18" rx="3" fill="#f97316"/>
-    <rect class="blink" x="37" y="92" width="6" height="10" rx="2" fill="#facc15"/>
-    <!-- Pixel Ship Body -->
-    <rect x="34" y="8" width="12" height="16" fill="#22d3ee"/>
-    <rect x="24" y="24" width="32" height="18" fill="#38bdf8"/>
-    <rect x="12" y="42" width="56" height="22" fill="#818cf8"/>
-    <rect x="4" y="54" width="72" height="16" fill="#6366f1"/>
-    <rect x="18" y="70" width="44" height="12" fill="#4f46e5"/>
-    <!-- Cockpit -->
-    <rect x="32" y="34" width="16" height="16" rx="3" fill="#0f172a"/>
-    <rect x="35" y="37" width="10" height="10" rx="2" fill="#34d399"/>
-    <!-- Wing Cannons -->
-    <rect x="6" y="40" width="6" height="14" fill="#ec4899"/>
-    <rect x="68" y="40" width="6" height="14" fill="#ec4899"/>
-  </g>
-
-  <!-- Subtle CRT Scanlines -->
-  <rect x="2" y="2" width="836" height="216" rx="20" fill="url(#scanlines)" pointer-events="none"/>
+  <!-- Bottom Divider & Tagline -->
+  <line x1="24" y1="248" x2="816" y2="248" stroke="#1e293b" stroke-width="1"/>
+  <text x="420" y="271" text-anchor="middle" class="tagline">JavaScript &amp; TypeScript Developer  |  AI &amp; Web Builder  |  Building, Learning &amp; Shipping</text>
 </svg>`;
 }
 
-function buildStatsSvg(user, totalStars, totalForks) {
-  const stats = [
-    { label: "QUESTS (REPOS)", value: formatNumber(user.public_repos), accent: "#22d3ee", pct: Math.min(100, 30 + user.public_repos * 2) },
-    { label: "STARS EARNED", value: formatNumber(totalStars), accent: "#facc15", pct: Math.min(100, 25 + totalStars * 3) },
-    { label: "PARTY (FOLLOWERS)", value: formatNumber(user.followers), accent: "#c084fc", pct: Math.min(100, 20 + user.followers * 3) },
-    { label: "LOOT (FORKS)", value: formatNumber(totalForks), accent: "#34d399", pct: Math.min(100, 20 + totalForks * 4) },
+function buildCitySvg() {
+  // Pixel-art city skyline + retro sunset + animated moving train
+  const buildings = [
+    { x: 0, w: 46, h: 86 }, { x: 48, w: 38, h: 62 }, { x: 88, w: 54, h: 108 },
+    { x: 144, w: 42, h: 74 }, { x: 188, w: 58, h: 96 }, { x: 248, w: 36, h: 58 },
+    { x: 286, w: 52, h: 112 }, { x: 340, w: 44, h: 68 }, { x: 386, w: 48, h: 88 },
+    { x: 436, w: 40, h: 64 }, { x: 478, w: 56, h: 102 }, { x: 536, w: 38, h: 72 },
+    { x: 690, w: 48, h: 98 }, { x: 740, w: 52, h: 116 }, { x: 794, w: 46, h: 82 },
   ];
 
-  const cards = stats
-    .map((s, i) => {
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const x = 20 + col * 192;
-      const y = 56 + row * 74;
-      const barW = Math.round((s.pct / 100) * 150);
-      return `
-  <rect x="${x}" y="${y}" width="180" height="64" rx="12" fill="#090f1d" stroke="#1e293b" stroke-width="1"/>
-  <circle class="dot-pulse" cx="${x + 16}" cy="${y + 20}" r="4" fill="${s.accent}"/>
-  <text x="${x + 26}" y="${y + 23}" class="label">${s.label}</text>
-  <text x="${x + 16}" y="${y + 44}" class="val">${s.value}</text>
-  <rect x="${x + 16}" y="${y + 52}" width="150" height="4" rx="2" fill="#1e293b"/>
-  <rect class="bar-glow" x="${x + 16}" y="${y + 52}" width="${barW}" height="4" rx="2" fill="${s.accent}"/>`;
-    })
-    .join("");
+  let skyline = "";
+  buildings.forEach((b, idx) => {
+    const y = 148 - b.h;
+    skyline += `<rect x="${b.x}" y="${y}" width="${b.w}" height="${b.h}" fill="#0a1024"/>`;
+    // Lit pixel windows
+    for (let wy = y + 8; wy < 126; wy += 11) {
+      for (let wx = b.x + 6; wx < b.x + b.w - 8; wx += 9) {
+        if ((wx + wy + idx) % 3 === 0) {
+          const wColor = (wx + idx) % 2 === 0 ? "#38bdf8" : "#facc15";
+          skyline += `<rect x="${wx}" y="${wy}" width="4" height="5" fill="${wColor}" opacity="0.75"/>`;
+        }
+      }
+    }
+  });
 
-  return `<svg width="410" height="218" viewBox="0 0 410 218" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // Stars
+  let stars = "";
+  for (let i = 0; i < 28; i++) {
+    const sx = (i * 97 + 23) % 820;
+    const sy = (i * 41 + 11) % 78;
+    stars += `<rect class="twinkle" x="${sx}" y="${sy}" width="2" height="2" fill="#e2e8f0" style="animation-delay:${(i * 0.15).toFixed(2)}s"/>`;
+  }
+
+  return `<svg width="840" height="168" viewBox="0 0 840 168" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050816"/>
+      <stop offset="65%" stop-color="#131138"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="24" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="55%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <clipPath id="cardClip">
+      <rect x="1" y="1" width="838" height="166" rx="14"/>
+    </clipPath>
     <style>
-      .heading { font: 700 14px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f1f5f9; }
-      .sub { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #22d3ee; }
-      .label { font: 700 9.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94a3b8; }
-      .val { font: 800 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f8fafc; }
-      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-      .dot-pulse { animation: pulse 1.8s ease-in-out infinite; }
-      .bar-glow { animation: pulse 2.4s ease-in-out infinite; }
+      .city-title { font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f8fafc; letter-spacing: 1.4px; }
+      .city-sub { font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #fb923c; letter-spacing: 1px; }
+      @keyframes trainMove { 0% { transform: translateX(-220px); } 100% { transform: translateX(920px); } }
+      @keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.95; } }
+      .train { animation: trainMove 7.5s linear infinite; }
+      .twinkle { animation: twinkle 2.4s ease-in-out infinite; }
     </style>
   </defs>
-  <rect x="1.5" y="1.5" width="407" height="215" rx="18" fill="#070b14" stroke="#1e293b" stroke-width="1.5"/>
-  <text x="20" y="34" class="heading">🎮 CHARACTER STATS</text>
-  <text x="390" y="34" text-anchor="end" class="sub">● ONLINE</text>
-  ${cards}
+
+  <g clip-path="url(#cardClip)">
+    <rect x="1" y="1" width="838" height="166" fill="url(#sky)"/>
+    ${stars}
+
+    <!-- Retro Pixel Sunset -->
+    <circle cx="620" cy="96" r="56" fill="url(#sun)"/>
+    <rect x="556" y="88" width="128" height="4" fill="#131138"/>
+    <rect x="556" y="99" width="128" height="5" fill="#131138"/>
+    <rect x="556" y="111" width="128" height="6" fill="#131138"/>
+    <rect x="556" y="124" width="128" height="8" fill="#131138"/>
+
+    <!-- City Skyline -->
+    ${skyline}
+
+    <!-- Elevated Rail Track -->
+    <rect x="0" y="132" width="840" height="8" fill="#0f172a"/>
+    <rect x="0" y="131" width="840" height="2" fill="#334155"/>
+    <rect x="0" y="140" width="840" height="28" fill="#060913"/>
+
+    <!-- Animated Neon Train -->
+    <g class="train">
+      <rect x="0" y="117" width="64" height="14" rx="3" fill="#1e293b" stroke="#22d3ee" stroke-width="1"/>
+      <rect x="68" y="117" width="64" height="14" rx="3" fill="#1e293b" stroke="#22d3ee" stroke-width="1"/>
+      <rect x="136" y="117" width="64" height="14" rx="3" fill="#1e293b" stroke="#22d3ee" stroke-width="1"/>
+      <!-- Train Windows -->
+      <rect x="8" y="121" width="10" height="5" fill="#38bdf8"/>
+      <rect x="24" y="121" width="10" height="5" fill="#38bdf8"/>
+      <rect x="40" y="121" width="14" height="5" fill="#fde047"/>
+      <rect x="76" y="121" width="10" height="5" fill="#38bdf8"/>
+      <rect x="92" y="121" width="10" height="5" fill="#38bdf8"/>
+      <rect x="108" y="121" width="14" height="5" fill="#38bdf8"/>
+      <rect x="144" y="121" width="10" height="5" fill="#38bdf8"/>
+      <rect x="160" y="121" width="10" height="5" fill="#38bdf8"/>
+      <rect x="176" y="121" width="16" height="5" fill="#f472b6"/>
+    </g>
+
+    <!-- Overlay Labels -->
+    <text x="24" y="30" class="city-title">IST / NIGHT SHIFT</text>
+    <text x="24" y="48" class="city-sub">LAUNCH INTERACTIVE ARCADE ↗</text>
+  </g>
+  <rect x="1" y="1" width="838" height="166" rx="14" stroke="#1e293b" stroke-width="1.5" fill="none"/>
 </svg>`;
 }
 
-function buildLangsSvg(topLangs) {
-  const total = topLangs.reduce((acc, [, count]) => acc + count, 0) || 1;
-  const rows = topLangs
-    .slice(0, 4)
-    .map(([lang, count], i) => {
-      const y = 62 + i * 36;
-      const pct = Math.round((count / total) * 100);
-      const barW = Math.max(18, Math.round((pct / 100) * 230));
-      const color = LANG_COLORS[lang] || "#38bdf8";
+function buildAboutSvg(repos) {
+  const curated = repos.slice(0, 4);
+  const rows = [
+    {
+      hash: "HEAD",
+      tag: "ship",
+      color: "#22d3ee",
+      msg: curated[0] ? `${curated[0].name} — ${(curated[0].description || "Interactive web build").slice(0, 52)}` : "Shipping interactive web apps & tools",
+    },
+    {
+      hash: "a7f3c1",
+      tag: "ai",
+      color: "#a855f7",
+      msg: curated[1] ? `${curated[1].name} — ${(curated[1].description || "AI & TypeScript prototype").slice(0, 52)}` : "Building AI-powered user experiences",
+    },
+    {
+      hash: "9b4e20",
+      tag: "ts",
+      color: "#f472b6",
+      msg: curated[2] ? `${curated[2].name} — ${(curated[2].description || "TypeScript & modern frontend").slice(0, 52)}` : "Crafting clean TypeScript architectures",
+    },
+    {
+      hash: "4d18e9",
+      tag: "web",
+      color: "#facc15",
+      msg: curated[3] ? `${curated[3].name} — ${(curated[3].description || "Full-stack JavaScript project").slice(0, 52)}` : "Exploring HTML5 Canvas, animations & UI",
+    },
+    {
+      hash: "root",
+      tag: "study",
+      color: "#34d399",
+      msg: "Building in public with JavaScript, TypeScript, Node.js & GitHub Actions",
+    },
+  ];
+
+  const rowSvg = rows
+    .map((r, i) => {
+      const y = 78 + i * 44;
+      const delay = (i * 0.25).toFixed(2);
       return `
-  <text x="20" y="${y + 12}" class="lang">${escapeXml(lang)}</text>
-  <rect x="120" y="${y + 3}" width="230" height="10" rx="5" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
-  <rect class="skill-bar" x="120" y="${y + 3}" width="${barW}" height="10" rx="5" fill="${color}" style="animation-delay:${i * 0.25}s"/>
-  <text x="390" y="${y + 12}" text-anchor="end" class="pct">${pct}%</text>`;
+  <rect x="44" y="${y - 16}" width="772" height="34" rx="8" fill="#090e1c" stroke="#1e293b" stroke-width="1"/>
+  <rect class="node-pulse" x="25" y="${y - 5}" width="10" height="10" rx="2" fill="#060913" stroke="${r.color}" stroke-width="2" style="animation-delay:${delay}s"/>
+  <text x="58" y="${y + 5}" class="hash" fill="${r.color}">${r.hash}</text>
+  <rect x="122" y="${y - 9}" width="54" height="20" rx="5" fill="#0f172a" stroke="${r.color}" stroke-width="0.8"/>
+  <text x="149" y="${y + 4}" text-anchor="middle" class="tag" fill="${r.color}">${r.tag}</text>
+  <text x="192" y="${y + 5}" class="msg">${escapeXml(r.msg)}</text>
+  <text x="798" y="${y + 5}" text-anchor="end" class="arrow" fill="${r.color}">↗</text>`;
     })
     .join("");
 
-  return `<svg width="410" height="218" viewBox="0 0 410 218" fill="none" xmlns="http://www.w3.org/2000/svg">
+  return `<svg width="840" height="304" viewBox="0 0 840 304" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <style>
-      .heading { font: 700 14px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f1f5f9; }
-      .sub { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #a855f7; }
-      .lang { font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #e2e8f0; }
-      .pct { font: 700 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94a3b8; }
-      @keyframes shimmer { 0%, 100% { opacity: 0.78; } 50% { opacity: 1; } }
-      .skill-bar { animation: shimmer 2.2s ease-in-out infinite; }
+      .sec { font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f8fafc; }
+      .sec-dim { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #64748b; }
+      .hash { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .tag { font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .msg { font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #e2e8f0; }
+      .arrow { font: 700 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      @keyframes nodePulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+      .node-pulse { animation: nodePulse 2s ease-in-out infinite; }
     </style>
   </defs>
-  <rect x="1.5" y="1.5" width="407" height="215" rx="18" fill="#070b14" stroke="#1e293b" stroke-width="1.5"/>
-  <text x="20" y="34" class="heading">⚔️ SKILL LOADOUT</text>
-  <text x="390" y="34" text-anchor="end" class="sub">TECH TREE</text>
-  ${rows || `<text x="20" y="80" class="lang">No skills unlocked yet.</text>`}
+
+  <rect x="1" y="1" width="838" height="302" rx="16" fill="#060913" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Section Header -->
+  <rect x="24" y="21" width="8" height="8" rx="1.5" fill="#22d3ee"/>
+  <text x="40" y="29" class="sec">about <tspan class="sec-dim">— git log --graph</tspan></text>
+  <text x="816" y="29" text-anchor="end" class="sec-dim">↗  /  01</text>
+  <line x1="24" y1="44" x2="816" y2="44" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Vertical Git Branch Line -->
+  <line x1="30" y1="74" x2="30" y2="260" stroke="#334155" stroke-width="2"/>
+  ${rowSvg}
 </svg>`;
 }
 
-function buildProjectsSvg(repos) {
-  const top = repos.slice(0, 4);
-  const cards = top
-    .map((repo, i) => {
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const x = 20 + col * 405;
-      const y = 56 + row * 96;
-      const name = escapeXml(repo.name.slice(0, 22));
-      const desc = escapeXml((repo.description || "Open-source quest on GitHub.").slice(0, 46));
-      const lang = escapeXml(repo.language || "Code");
-      const color = LANG_COLORS[repo.language] || "#22d3ee";
-      const rank = repo.stargazers_count >= 10 ? "S-RANK" : repo.stargazers_count >= 2 ? "A-RANK" : "QUEST";
+function buildStackSvg() {
+  const categories = [
+    {
+      label: "Programming",
+      color: "#22d3ee",
+      items: [
+        { name: "JavaScript", badge: "JS", bg: "#facc15", fg: "#090d16" },
+        { name: "TypeScript", badge: "TS", bg: "#3178c6", fg: "#ffffff" },
+        { name: "Python", badge: "PY", bg: "#3572A5", fg: "#ffffff" },
+      ],
+    },
+    {
+      label: "Web dev",
+      color: "#a855f7",
+      items: [
+        { name: "HTML5", badge: "H5", bg: "#e34c26", fg: "#ffffff" },
+        { name: "CSS3", badge: "C3", bg: "#264de4", fg: "#ffffff" },
+        { name: "Node.js", badge: "ND", bg: "#3c873a", fg: "#ffffff" },
+        { name: "React", badge: "RX", bg: "#22d3ee", fg: "#090d16" },
+      ],
+    },
+    {
+      label: "Dev tools",
+      color: "#f472b6",
+      items: [
+        { name: "Git", badge: "GT", bg: "#f05032", fg: "#ffffff" },
+        { name: "GitHub", badge: "GH", bg: "#e2e8f0", fg: "#090d16" },
+        { name: "VS Code", badge: "VS", bg: "#007acc", fg: "#ffffff" },
+        { name: "Actions", badge: "CI", bg: "#818cf8", fg: "#ffffff" },
+      ],
+    },
+    {
+      label: "AI & APIs",
+      color: "#facc15",
+      items: [
+        { name: "Agentic AI", badge: "AI", bg: "#c084fc", fg: "#090d16" },
+        { name: "Prompting", badge: ">_", bg: "#22d3ee", fg: "#090d16" },
+        { name: "REST APIs", badge: "{}", bg: "#34d399", fg: "#090d16" },
+        { name: "Canvas 2D", badge: "2D", bg: "#fb923c", fg: "#090d16" },
+      ],
+    },
+  ];
+
+  const rows = categories
+    .map((cat, rIdx) => {
+      const y = 72 + rIdx * 54;
+      const cards = cat.items
+        .map((item, cIdx) => {
+          const x = 148 + cIdx * 168;
+          const delay = ((rIdx + cIdx) * 0.2).toFixed(2);
+          return `
+  <rect x="${x}" y="${y}" width="156" height="40" rx="8" fill="#090e1c" stroke="#1e293b" stroke-width="1"/>
+  <rect x="${x + 10}" y="${y + 9}" width="22" height="22" rx="5" fill="${item.bg}"/>
+  <text x="${x + 21}" y="${y + 24}" text-anchor="middle" class="badge-txt" fill="${item.fg}">${item.badge}</text>
+  <text x="${x + 42}" y="${y + 24}" class="item-txt">${item.name}</text>
+  <rect class="dot-blink" x="${x + 143}" y="${y + 7}" width="5" height="5" rx="1" fill="${cat.color}" style="animation-delay:${delay}s"/>`;
+        })
+        .join("");
 
       return `
-  <rect x="${x}" y="${y}" width="393" height="84" rx="14" fill="#090f1d" stroke="#1e293b" stroke-width="1"/>
-  <text x="${x + 16}" y="${y + 26}" class="repo">▸ ${name}</text>
-  <rect x="${x + 315}" y="${y + 12}" width="62" height="20" rx="6" fill="#0f172a" stroke="${color}" stroke-width="1"/>
-  <text x="${x + 346}" y="${y + 25}" text-anchor="middle" class="rank" fill="${color}">${rank}</text>
-  <text x="${x + 16}" y="${y + 48}" class="desc">${desc}</text>
-  <circle cx="${x + 21}" cy="${y + 68}" r="4" fill="${color}"/>
-  <text x="${x + 31}" y="${y + 72}" class="meta">${lang}</text>
-  <text x="${x + 375}" y="${y + 72}" text-anchor="end" class="meta">★ ${repo.stargazers_count} · ⑂ ${repo.forks_count}</text>`;
+  <text x="24" y="${y + 24}" class="cat-lbl" fill="${cat.color}">${cat.label}</text>
+  ${cards}`;
     })
     .join("");
 
-  return `<svg width="840" height="256" viewBox="0 0 840 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  return `<svg width="840" height="302" viewBox="0 0 840 302" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <style>
-      .heading { font: 700 14px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f1f5f9; }
-      .sub { font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #facc15; }
-      .repo { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #22d3ee; }
-      .desc { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #94a3b8; }
-      .meta { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #cbd5e1; }
-      .rank { font: 700 9.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
-      @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.3; } }
-      .press-start { animation: blink 1.5s infinite; }
+      .sec { font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f8fafc; }
+      .sec-dim { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #64748b; }
+      .cat-lbl { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .badge-txt { font: 800 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .item-txt { font: 500 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #e2e8f0; }
+      @keyframes dotBlink { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+      .dot-blink { animation: dotBlink 2.2s ease-in-out infinite; }
     </style>
   </defs>
-  <rect x="1.5" y="1.5" width="837" height="253" rx="18" fill="#070b14" stroke="#1e293b" stroke-width="1.5"/>
-  <text x="22" y="34" class="heading">🕹️ ACTIVE QUESTS</text>
-  <text x="818" y="34" text-anchor="end" class="sub press-start">PRESS START ▸</text>
-  ${cards}
+
+  <rect x="1" y="1" width="838" height="300" rx="16" fill="#060913" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Section Header -->
+  <rect x="24" y="21" width="8" height="8" rx="1.5" fill="#a855f7"/>
+  <text x="40" y="29" class="sec">stack <tspan class="sec-dim">— ls ~/stack</tspan></text>
+  <text x="816" y="29" text-anchor="end" class="sec-dim">↗  /  02</text>
+  <line x1="24" y1="44" x2="816" y2="44" stroke="#1e293b" stroke-width="1"/>
+
+  ${rows}
 </svg>`;
 }
 
@@ -298,34 +439,22 @@ async function main() {
     ghFetch(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=updated`),
   ]);
 
-  const nonForks = repos.filter((r) => !r.fork);
-  const totalStars = nonForks.reduce((sum, r) => sum + r.stargazers_count, 0);
-  const totalForks = nonForks.reduce((sum, r) => sum + r.forks_count, 0);
-  const rpg = computeLevel(user, totalStars, totalForks);
-
-  const langCounts = {};
-  for (const r of nonForks) {
-    if (r.language) {
-      langCounts[r.language] = (langCounts[r.language] || 0) + 1;
-    }
-  }
-  const topLangs = Object.entries(langCounts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 6);
-
+  const nonForks = repos.filter(
+    (r) => !r.fork && r.name.toLowerCase() !== USERNAME.toLowerCase()
+  );
   const featured = [...nonForks].sort(
     (a, b) => b.stargazers_count - a.stargazers_count || new Date(b.pushed_at) - new Date(a.pushed_at)
   );
 
   await fs.mkdir(OUT_DIR, { recursive: true });
   await Promise.all([
-    fs.writeFile(path.join(OUT_DIR, "bento-hero.svg"), buildHeroSvg(user, rpg)),
-    fs.writeFile(path.join(OUT_DIR, "bento-stats.svg"), buildStatsSvg(user, totalStars, totalForks)),
-    fs.writeFile(path.join(OUT_DIR, "bento-langs.svg"), buildLangsSvg(topLangs)),
-    fs.writeFile(path.join(OUT_DIR, "bento-projects.svg"), buildProjectsSvg(featured)),
+    fs.writeFile(path.join(OUT_DIR, "bento-hero.svg"), buildHeroSvg(user)),
+    fs.writeFile(path.join(OUT_DIR, "bento-city.svg"), buildCitySvg()),
+    fs.writeFile(path.join(OUT_DIR, "bento-about.svg"), buildAboutSvg(featured)),
+    fs.writeFile(path.join(OUT_DIR, "bento-stack.svg"), buildStackSvg()),
   ]);
 
-  console.log(`Generated 4 animated arcade Bento SVG cards in ${OUT_DIR}`);
+  console.log(`Generated 4 pixel-art animated SVGs in ${OUT_DIR}`);
 }
 
 main().catch((err) => {
